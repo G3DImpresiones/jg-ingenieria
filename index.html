@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología</title>
+    <meta name="description" content="JG Ingeniería por el Ing. Fernando Guerrero en Cuenca, Ecuador. Soluciones en automatización industrial, proyectos electrónicos, impresión 3D (llaveros, prototipos, figuras y cascos) y tienda de accesorios.">
+    <meta name="theme-color" content="#0a0c10">
+
+    <!-- Favicon (Icono en la pestaña del navegador) -->
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="apple-touch-icon" href="logo.jpeg">
+
+    <!-- Open Graph / Vista previa profesional al compartir en WhatsApp, Instagram y Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología">
+    <meta property="og:description" content="Automatización industrial, proyectos electrónicos, impresión 3D personalizada y venta de productos tecnológicos en Cuenca, Ecuador.">
+    <meta property="og:image" content="logo.jpeg">
+    <meta property="og:locale" content="es_EC">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología">
+    <meta name="twitter:description" content="Soluciones técnicas a medida, impresión 3D y accesorios tecnológicos en Cuenca, Ecuador.">
+    <meta name="twitter:image" content="logo.jpeg">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rajdhani, Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Rajdhani', 'Space Grotesk', 'sans-serif'],
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cad: {
+                            950: '#0a0c10',
+                            900: '#11141a',
+                            850: '#161b23',
+                            800: '#1d232d',
+                            700: '#262b36',
+                            600: '#353d4d',
+                        },
+                        crimson: {
+                            900: '#4c0f13',
+                            800: '#6e161b',
+                            700: '#8b1e24',
+                            600: '#a31d24',
+                            500: '#dc2626',
+                            400: '#ef4444',
+                        },
+                        copper: {
+                            400: '#e08b4a',
+                            500: '#c86f2d',
+                        },
+                        bone: '#f3f4f6',
+                        silver: '#9ca3af',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo base grafito profundo con cuadrícula técnica milimétrica muy sutil */
+        body {
+            background-color: #0a0c10;
+            color: #f3f4f6;
+            background-image:
+                linear-gradient(to right, rgba(163, 29, 36, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(163, 29, 36, 0.045) 1px, transparent 1px),
+                linear-gradient(to right, rgba(156, 163, 175, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(156, 163, 175, 0.03) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Tarjeta estilo plano técnico CAD con esquinas (+) */
+        .blueprint-card {
+            position: relative;
+            background-color: rgba(17, 20, 26, 0.94);
+            border: 1px solid #262b36;
+            border-radius: 3px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .blueprint-card:hover {
+            border-color: rgba(163, 29, 36, 0.85);
+            box-shadow: 0 0 26px -10px rgba(220, 38, 38, 0.35);
+        }
+        .blueprint-card::before,
+        .blueprint-card::after {
+            content: '+';
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1;
+            color: #a31d24;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        .blueprint-card::before { top: -6px; left: -4px; }
+        .blueprint-card::after { bottom: -6px; right: -4px; }
+
+        /* Glow sutil para el logo */
+        .logo-glow {
+            box-shadow: 0 0 30px -6px rgba(163, 29, 36, 0.55), 0 0 18px -6px rgba(200, 111, 45, 0.28);
+        }
+
+        /* Botón principal rojo oscuro industrial */
+        .btn-crimson {
+            background: linear-gradient(135deg, #8b1e24 0%, #a31d24 100%);
+            color: #f3f4f6;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            border: 1px solid #dc2626;
+            border-radius: 2px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .btn-crimson:hover {
+            background: linear-gradient(135deg, #a31d24 0%, #dc2626 100%);
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+        }
+
+        .btn-steel {
+            background-color: rgba(17, 20, 26, 0.9);
+            color: #f3f4f6;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid #353d4d;
+            border-radius: 2px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .btn-steel:hover {
+            border-color: #dc2626;
+            color: #ef4444;
+        }
+
+        /* Inputs técnicos */
+        .cad-input {
+            background-color: #0a0c10;
+            border: 1px solid #262b36;
+            border-radius: 2px;
+            color: #f3f4f6;
+            font-family: 'JetBrains Mono', monospace;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .cad-input:focus {
+            outline: none;
+            border-color: #a31d24;
+            box-shadow: 0 0 0 2px rgba(163, 29, 36, 0.28);
+        }
+
+        /* Pestañas de navegación */
+        .nav-tab.active {
+            color: #f3f4f6;
+            border-bottom: 2px solid #dc2626;
+            background-color: rgba(139, 30, 36, 0.16);
+        }
+
+        /* Transición de vistas */
+        .page-view {
+            display: none;
+            animation: viewEnter 0.24s ease-out;
+        }
+        .page-view.active { display: block; }
+        @keyframes viewEnter {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast de notificaciones */
+        #toast-container {
+            position: fixed;
+            top: 84px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Scrollbar industrial */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0a0c10; }
+        ::-webkit-scrollbar-thumb { background: #262b36; border-radius: 1px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a31d24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-crimson-600 selection:text-white">
+
+    <!-- Contenedor de notificaciones Toast (sin alert/confirm) -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== HEADER SUPERIOR FIJO ==================== -->
+    <header class="sticky top-0 z-50 bg-cad-950/95 backdrop-blur-md border-b border-cad-700">
+        <!-- Barra de telemetría superior -->
+        <div class="hidden sm:flex items-center justify-between px-4 sm:px-6 lg:px-8 h-7 border-b border-cad-800 bg-cad-900 font-mono text-[10px] text-silver tracking-wider">
+            <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5 text-emerald-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    SYS: ONLINE
+                </span>
+                <span>CUENCA, ECUADOR // -2.9001, -79.0059</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="route-indicator" class="text-crimson-400">RUTA: /inicio</span>
+                <span class="text-copper-400">ING. FERNANDO GUERRERO</span>
+            </div>
+        </div>
+
+        <!-- Barra de navegación principal -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Marca JG Ingeniería -->
+                <button type="button" onclick="navigateTo('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-10 h-10 bg-cad-900 border border-crimson-700/80 flex items-center justify-center overflow-hidden rounded-[2px] shrink-0 logo-glow">
+                        <img src="logo.jpeg" alt="Logo JG Ingeniería" class="w-full h-full object-cover"
+                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                        <!-- Fallback SVG geométrico JG en rojo oscuro y cobre -->
+                        <svg class="hidden w-7 h-7" viewBox="0 0 36 36" fill="none">
+                            <rect x="2.5" y="2.5" width="31" height="31" stroke="#a31d24" stroke-width="1.6"/>
+                            <path d="M13 10.5V21C13 22.8 11.6 24.2 9.8 24.2" stroke="#e08b4a" stroke-width="2.4" stroke-linecap="square"/>
+                            <path d="M25.5 12.5H19V23.5H25.5V18H21.8" stroke="#dc2626" stroke-width="2.4" stroke-linecap="square"/>
+                            <circle cx="13" cy="8.5" r="1.5" fill="#e08b4a"/>
+                            <circle cx="25.5" cy="12.5" r="1.5" fill="#dc2626"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <span class="font-display font-bold text-2xl tracking-wider text-bone block group-hover:text-crimson-400 transition-colors">JG INGENIERÍA</span>
+                        <span class="font-mono text-[9px] text-copper-400 tracking-[0.2em] uppercase block mt-0.5">SISTEMAS &amp; TECNOLOGÍA</span>
+                    </div>
+                </button>
+
+                <!-- Pestañas Escritorio -->
+                <nav class="hidden md:flex items-center h-full font-mono text-xs uppercase tracking-wider">
+                    <button type="button" data-route="inicio" onclick="navigateTo('inicio')" class="nav-tab active h-full px-4 text-silver hover:text-bone border-b-2 border-transparent transition-colors">/inicio</button>
+                    <button type="button" data-route="3d" onclick="navigateTo('3d')" class="nav-tab h-full px-4 text-silver hover:text-bone border-b-2 border-transparent transition-colors">/3d</button>
+                    <button type="button" data-route="automatizacion" onclick="navigateTo('automatizacion')" class="nav-tab h-full px-4 text-silver hover:text-bone border-b-2 border-transparent transition-colors">/automatizacion</button>
+                    <button type="button" data-route="tienda" onclick="navigateTo('tienda')" class="nav-tab h-full px-4 text-silver hover:text-bone border-b-2 border-transparent transition-colors">/tienda</button>
+                    <button type="button" data-route="contacto" onclick="navigateTo('contacto')" class="nav-tab h-full px-4 text-silver hover:text-bone border-b-2 border-transparent transition-colors">/contacto</button>
+                </nav>
+
+                <!-- Botón WA / Toggle móvil -->
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="openWhatsApp('Hola Fernando, vengo de la página web de JG Ingeniería y deseo hacer una consulta.')" class="hidden lg:inline-flex items-center gap-2 btn-crimson px-4 py-2 text-xs">
+                        <span>COTIZAR AHORA</span>
+                    </button>
+                    <button type="button" id="mobile-toggle" aria-label="Abrir menú" class="md:hidden p-2 bg-cad-900 border border-cad-700 text-bone hover:border-crimson-600 rounded-[2px]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú móvil -->
+        <div id="mobile-nav" class="hidden md:hidden bg-cad-900 border-t border-cad-700 px-4 py-3 space-y-1 font-mono text-xs uppercase">
+            <button type="button" onclick="navigateTo('inicio')" class="block w-full text-left px-3 py-2.5 text-bone hover:bg-cad-800 border-l-2 border-transparent hover:border-crimson-500">/inicio</button>
+            <button type="button" onclick="navigateTo('3d')" class="block w-full text-left px-3 py-2.5 text-bone hover:bg-cad-800 border-l-2 border-transparent hover:border-crimson-500">/3d — Impresión 3D</button>
+            <button type="button" onclick="navigateTo('automatizacion')" class="block w-full text-left px-3 py-2.5 text-bone hover:bg-cad-800 border-l-2 border-transparent hover:border-crimson-500">/automatizacion</button>
+            <button type="button" onclick="navigateTo('tienda')" class="block w-full text-left px-3 py-2.5 text-bone hover:bg-cad-800 border-l-2 border-transparent hover:border-crimson-500">/tienda</button>
+            <button type="button" onclick="navigateTo('contacto')" class="block w-full text-left px-3 py-2.5 text-bone hover:bg-cad-800 border-l-2 border-transparent hover:border-crimson-500">/contacto</button>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 1: INICIO (/inicio)                                             -->
+        <!-- ===================================================================== -->
+        <section id="view-inicio" class="page-view active space-y-10">
+            
+            <!-- Hero Principal -->
+            <div class="blueprint-card p-6 sm:p-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-8 border-b border-cad-700 font-mono text-[11px] text-silver">
+                    <span class="text-crimson-400 font-bold">[SPEC-SHEET // ID: JG-ING-2026]</span>
+                    <span class="text-copper-400">RESPALDO DIRECTO DE INGENIERÍA</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-cad-950 border border-crimson-700/70 font-mono text-xs text-bone rounded-[2px]">
+                            <span class="w-2 h-2 rounded-full bg-crimson-500 animate-pulse"></span>
+                            <span>INGENIERÍA ELECTRÓNICA &amp; TECNOLOGÍA</span>
+                        </div>
+
+                        <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-bone uppercase leading-[1.06]">
+                            JG INGENIERÍA <span class="text-crimson-500">—</span><br>
+                            <span class="text-bone">Electrónica, Automatización,</span><br>
+                            <span class="text-crimson-400">Impresión 3D</span> <span class="text-copper-400">&amp; Tecnología</span>
+                        </h1>
+
+                        <p class="text-silver text-sm sm:text-base max-w-2xl leading-relaxed">
+                            Soluciones técnicas a medida, prototipado industrial y equipamiento tecnológico con respaldo directo de ingeniería en Cuenca, Ecuador.
+                        </p>
+
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button type="button" onclick="navigateTo('automatizacion')" class="btn-crimson px-6 py-3 text-xs sm:text-sm">
+                                Explorar Servicios
+                            </button>
+                            <button type="button" onclick="navigateTo('tienda')" class="btn-steel px-6 py-3 text-xs sm:text-sm">
+                                Ir a la Tienda
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Logo Real con Fallback Geométrico JG -->
+                    <div class="lg:col-span-4 flex justify-center">
+                        <div class="w-full max-w-xs p-2.5 bg-cad-950 border border-crimson-700/70 rounded-[3px] logo-glow">
+                            <div class="flex items-center justify-between px-2 py-1 mb-2 border-b border-cad-800 font-mono text-[10px] text-silver">
+                                <span>ID_VISUAL: logo.jpeg</span>
+                                <span class="text-copper-400">ACTIVO</span>
+                            </div>
+                            <img src="logo.jpeg" alt="Logo Oficial JG Ingeniería" class="w-full aspect-[4/3] object-cover rounded-[2px]"
+                                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                            <div class="hidden w-full aspect-[4/3] bg-cad-900 border border-cad-700 flex flex-col items-center justify-center p-4 text-center">
+                                <svg class="w-20 h-20 mb-2" viewBox="0 0 36 36" fill="none">
+                                    <rect x="2.5" y="2.5" width="31" height="31" stroke="#a31d24" stroke-width="1.5"/>
+                                    <path d="M13 10.5V21C13 22.8 11.6 24.2 9.8 24.2" stroke="#e08b4a" stroke-width="2.3"/>
+                                    <path d="M25.5 12.5H19V23.5H25.5V18H21.8" stroke="#dc2626" stroke-width="2.3"/>
+                                    <circle cx="13" cy="8.5" r="1.5" fill="#e08b4a"/>
+                                    <circle cx="25.5" cy="12.5" r="1.5" fill="#dc2626"/>
+                                </svg>
+                                <span class="font-display font-bold text-xl tracking-widest text-bone">JG INGENIERÍA</span>
+                                <span class="font-mono text-[10px] text-silver mt-1">Coloca tu archivo logo.jpeg aquí</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Módulos Técnicos Destacados -->
+            <div>
+                <div class="flex items-center justify-between mb-5 font-mono text-xs uppercase tracking-wider">
+                    <h2 class="text-bone font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-crimson-600"></span>
+                        MÓDULOS TÉCNICOS
+                    </h2>
+                    <span class="text-silver">SELECCIÓN RÁPIDA</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <button type="button" onclick="navigateTo('automatizacion')" class="blueprint-card p-6 text-left flex flex-col justify-between group">
+                        <div>
+                            <div class="font-mono text-[11px] text-crimson-400 font-bold mb-3">[MOD-01]</div>
+                            <h3 class="font-display text-2xl font-bold text-bone uppercase group-hover:text-crimson-400 transition-colors">Automatización Industrial</h3>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">Tableros de control, PLC, sensores, variadores y optimización de procesos.</p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-cad-800 font-mono text-[11px] text-copper-400 flex justify-between">
+                            <span>VER FICHAS</span><span>→</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navigateTo('automatizacion')" class="blueprint-card p-6 text-left flex flex-col justify-between group">
+                        <div>
+                            <div class="font-mono text-[11px] text-copper-400 font-bold mb-3">[MOD-02]</div>
+                            <h3 class="font-display text-2xl font-bold text-bone uppercase group-hover:text-crimson-400 transition-colors">Proyectos Electrónicos</h3>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">Diseño de circuitos impresos (PCB), programación y mantenimiento especializado.</p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-cad-800 font-mono text-[11px] text-copper-400 flex justify-between">
+                            <span>EXPLORAR</span><span>→</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navigateTo('3d')" class="blueprint-card p-6 text-left flex flex-col justify-between group">
+                        <div>
+                            <div class="font-mono text-[11px] text-crimson-400 font-bold mb-3">[MOD-03]</div>
+                            <h3 class="font-display text-2xl font-bold text-bone uppercase group-hover:text-crimson-400 transition-colors">Impresión 3D</h3>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">Prototipado rápido, repuestos mecánicos y carcasas en PLA+, PETG, TPU y ABS.</p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-cad-800 font-mono text-[11px] text-copper-400 flex justify-between">
+                            <span>COTIZAR 3D</span><span>→</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navigateTo('tienda')" class="blueprint-card p-6 text-left flex flex-col justify-between group">
+                        <div>
+                            <div class="font-mono text-[11px] text-copper-400 font-bold mb-3">[MOD-04]</div>
+                            <h3 class="font-display text-2xl font-bold text-bone uppercase group-hover:text-crimson-400 transition-colors">Tienda &amp; Accesorios</h3>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">Productos electrónicos, cargadores rápidos, cables y accesorios para celular.</p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-cad-800 font-mono text-[11px] text-copper-400 flex justify-between">
+                            <span>IR A TIENDA</span><span>→</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bloque Sobre el Ingeniero -->
+            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-center gap-5">
+                    <div class="w-16 h-16 bg-cad-950 border border-crimson-700 flex items-center justify-center font-display text-3xl font-bold text-crimson-400 rounded-[2px] shrink-0">
+                        FG
+                    </div>
+                    <div>
+                        <div class="font-mono text-[11px] text-copper-400 uppercase tracking-wider mb-1">SOBRE EL INGENIERO // FUNDADOR</div>
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase">Fernando Guerrero</h3>
+                        <p class="text-silver text-sm mt-1 max-w-xl">
+                            Ingeniero Electrónico radicado en Cuenca, Ecuador. Comprometido con brindar soluciones técnicas precisas, duraderas y honestas tanto para proyectos industriales como para usuarios finales.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="navigateTo('contacto')" class="btn-steel px-5 py-3 text-xs shrink-0">
+                    Contactar Directamente
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 2: IMPRESIÓN 3D (/3d)                                           -->
+        <!-- ===================================================================== -->
+        <section id="view-3d" class="page-view space-y-8">
+            
+            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <div class="font-mono text-xs text-crimson-400 mb-2">[MÓDULO: MOD-03 // /3d]</div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
+                        Catálogo de <span class="text-crimson-400">Impresión 3D</span>
+                    </h1>
+                    <p class="text-silver text-sm sm:text-base mt-2 max-w-2xl">
+                        Llaveros personalizados, prototipos funcionales, figuras tipo Funko, cascos a escala y piezas a pedido fabricadas en Cuenca, Ecuador.
+                    </p>
+                </div>
+
+                <!-- Filtros Interactivos 3D -->
+                <div class="flex flex-wrap gap-2 font-mono text-xs" id="filter-3d-bar">
+                    <button type="button" data-filter3d="todos" class="filter3d-btn px-3.5 py-2 bg-crimson-700 text-bone font-bold border border-crimson-500 rounded-[2px]">
+                        Todos
+                    </button>
+                    <button type="button" data-filter3d="Llaveros" class="filter3d-btn px-3.5 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Llaveros
+                    </button>
+                    <button type="button" data-filter3d="Prototipos" class="filter3d-btn px-3.5 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Prototipos
+                    </button>
+                    <button type="button" data-filter3d="Figuras &amp; Funkos" class="filter3d-btn px-3.5 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Figuras &amp; Funkos
+                    </button>
+                    <button type="button" data-filter3d="Cascos &amp; Cosplay" class="filter3d-btn px-3.5 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Cascos &amp; Cosplay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Dinámico de Productos 3D -->
+            <div>
+                <div class="flex items-center justify-between mb-4 font-mono text-xs uppercase tracking-wider">
+                    <h2 class="text-bone font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-crimson-600"></span>
+                        Productos Impresos en 3D
+                    </h2>
+                    <span class="text-silver" id="count-3d">0 productos</span>
+                </div>
+                <div id="grid-3d" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- Banner Compacto para Diseños Personalizados -->
+            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                <div>
+                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-1">[DISEÑO A PEDIDO // /3d]</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase">¿Tienes una idea o diseño propio?</h2>
+                    <p class="text-silver text-sm mt-1">
+                        Envíanos tu foto, referencia o archivo 3D y te cotizamos tu llavero, figura, prototipo o casco a medida.
+                    </p>
+                </div>
+                <button type="button" onclick="openWhatsApp('Hola Fernando, tengo un diseño personalizado de Impresión 3D para cotizar con JG Ingeniería.')" class="btn-crimson px-6 py-3 text-xs shrink-0">
+                    Cotizar Diseño Personalizado
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 3: AUTOMATIZACIÓN (/automatizacion)                             -->
+        <!-- ===================================================================== -->
+        <section id="view-automatizacion" class="page-view space-y-10">
+            
+            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <div class="font-mono text-xs text-crimson-400 mb-2">[MÓDULOS: MOD-01 &amp; MOD-02 // /automatizacion]</div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
+                        Automatización &amp; <span class="text-crimson-400">Electrónica</span>
+                    </h1>
+                    <p class="text-silver text-sm sm:text-base mt-3 max-w-2xl">
+                        Tableros de control, PLC, sensores, mantenimiento preventivo/correctivo y diseño electrónico a medida para industria y proyectos.
+                    </p>
+                </div>
+                <button type="button" onclick="openWhatsApp('Hola Fernando, deseo cotizar un proyecto de automatización industrial o electrónica con JG Ingeniería.')" class="btn-crimson px-5 py-3 text-xs shrink-0">
+                    Cotizar Proyecto Industrial
+                </button>
+            </div>
+
+            <!-- Bloques de Capacidades -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="blueprint-card p-5">
+                    <div class="font-mono text-[11px] text-crimson-400 font-bold mb-2">[SYS-01]</div>
+                    <h3 class="font-display text-xl font-bold text-bone uppercase">Tableros de Control</h3>
+                    <p class="text-silver text-xs mt-2">Armado, cableado estructurado, etiquetado técnico y puesta en marcha.</p>
+                </div>
+                <div class="blueprint-card p-5">
+                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-2">[SYS-02]</div>
+                    <h3 class="font-display text-xl font-bold text-bone uppercase">PLC &amp; Sensores</h3>
+                    <p class="text-silver text-xs mt-2">Programación lógica, control de motores, variadores e instrumentación.</p>
+                </div>
+                <div class="blueprint-card p-5">
+                    <div class="font-mono text-[11px] text-crimson-400 font-bold mb-2">[SYS-03]</div>
+                    <h3 class="font-display text-xl font-bold text-bone uppercase">Diseño Electrónico</h3>
+                    <p class="text-silver text-xs mt-2">Desarrollo de PCB a medida, microcontroladores y prototipos funcionales.</p>
+                </div>
+                <div class="blueprint-card p-5">
+                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-2">[SYS-04]</div>
+                    <h3 class="font-display text-xl font-bold text-bone uppercase">Mantenimiento</h3>
+                    <p class="text-silver text-xs mt-2">Diagnóstico y reparación de tarjetas electrónicas y fuentes industriales.</p>
+                </div>
+            </div>
+
+            <!-- Fichas Técnicas de Casos / Proyectos -->
+            <div>
+                <div class="flex items-center justify-between mb-4 font-mono text-xs uppercase tracking-wider">
+                    <h2 class="text-bone font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-crimson-600"></span>
+                        Casos Realizados (Fichas Técnicas)
+                    </h2>
+                    <span class="text-silver" id="count-auto">0 registros</span>
+                </div>
+                <div id="grid-auto" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 4: TIENDA (/tienda)                                             -->
+        <!-- ===================================================================== -->
+        <section id="view-tienda" class="page-view space-y-8">
+            
+            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <div class="font-mono text-xs text-crimson-400 mb-2">[MÓDULO: MOD-04 // /tienda]</div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
+                        Tienda &amp; <span class="text-crimson-400">Equipamiento</span>
+                    </h1>
+                    <p class="text-silver text-sm mt-2">
+                        Productos electrónicos y accesorios para celular seleccionados y verificados con garantía técnica.
+                    </p>
+                </div>
+
+                <!-- Filtros Interactivos -->
+                <div class="flex flex-wrap gap-2 font-mono text-xs" id="sku-filters">
+                    <button type="button" data-filter="todos" class="sku-filter-btn px-4 py-2 bg-crimson-700 text-bone font-bold border border-crimson-500 rounded-[2px]">
+                        Todos
+                    </button>
+                    <button type="button" data-filter="electronicos" class="sku-filter-btn px-4 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Electrónicos
+                    </button>
+                    <button type="button" data-filter="accesorios" class="sku-filter-btn px-4 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
+                        Accesorios Celular
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Productos -->
+            <div id="grid-tienda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 5: CONTACTO (/contacto)                                         -->
+        <!-- ===================================================================== -->
+        <section id="view-contacto" class="page-view space-y-8">
+            
+            <div class="blueprint-card p-6 sm:p-8">
+                <div class="font-mono text-xs text-crimson-400 mb-2">[COMUNICACIONES // /contacto]</div>
+                <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
+                    Contacto &amp; <span class="text-crimson-400">Soporte</span>
+                </h1>
+                <p class="text-silver text-sm mt-2">
+                    Atención directa en Cuenca, Ecuador. Escríbenos para cotizaciones, asesoría técnica o compras.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Canales Directos -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="blueprint-card p-6">
+                        <div class="font-mono text-[11px] text-emerald-400 mb-1">CANAL PRINCIPAL</div>
+                        <h3 class="font-display text-2xl font-bold text-bone uppercase">WhatsApp Directo</h3>
+                        <p class="font-mono text-sm text-bone mt-1">+593 99 856 3653</p>
+                        <button type="button" onclick="openWhatsApp('Hola Fernando, te escribo desde /contacto de la web de JG Ingeniería.')" class="mt-4 btn-crimson px-4 py-2.5 text-xs w-full">
+                            Abrir Chat WhatsApp
+                        </button>
+                    </div>
+
+                    <div class="blueprint-card p-6 space-y-3 font-mono text-xs">
+                        <div class="text-crimson-400 font-bold uppercase">Redes Sociales Oficiales</div>
+                        <button type="button" onclick="openInstagram()" class="w-full btn-steel px-4 py-3 text-left flex justify-between items-center">
+                            <span>Instagram: @jg_ingenieria593</span><span>↗</span>
+                        </button>
+                        <button type="button" onclick="openTikTok()" class="w-full btn-steel px-4 py-3 text-left flex justify-between items-center">
+                            <span>TikTok: @jg_ingenieria</span><span>↗</span>
+                        </button>
+                    </div>
+
+                    <div class="blueprint-card p-6 font-mono text-xs space-y-1.5">
+                        <div class="text-copper-400 font-bold uppercase">Ubicación</div>
+                        <div class="text-bone text-sm font-sans">Cuenca, Azuay — Ecuador</div>
+                        <div class="text-silver">COORD: -2.9001° S, -79.0059° W</div>
+                    </div>
+                </div>
+
+                <!-- Formulario Técnico -->
+                <div class="lg:col-span-7 blueprint-card p-6 sm:p-8">
+                    <div class="font-mono text-xs text-crimson-400 mb-2">[FORMULARIO DE CONSULTA RÁPIDA]</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase mb-5">Enviar Requerimiento</h2>
+                    <form id="form-contact" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Nombre</label>
+                                <input type="text" id="contact-name" required placeholder="Tu nombre" class="cad-input w-full px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Área de Interés</label>
+                                <select id="contact-type" class="cad-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="Impresión 3D">Impresión 3D</option>
+                                    <option value="Automatización Industrial">Automatización Industrial</option>
+                                    <option value="Proyecto Electrónico">Proyecto Electrónico / PCB</option>
+                                    <option value="Tienda / Accesorios">Tienda / Accesorios</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Mensaje Técnico</label>
+                            <textarea id="contact-msg" rows="4" required placeholder="Cuéntanos qué necesitas..." class="cad-input w-full px-3.5 py-2.5 text-sm resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="btn-crimson px-6 py-3.5 text-xs sm:text-sm w-full">
+                            Enviar Consulta por WhatsApp
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 6: PANEL DE ADMINISTRADOR PRIVADO (/admin)                      -->
+        <!-- ===================================================================== -->
+        <section id="view-admin" class="page-view space-y-8">
+            
+            <!-- Sub-vista: Login de Administrador -->
+            <div id="admin-login-box" class="max-w-md mx-auto blueprint-card p-6 sm:p-8 mt-6">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-12 h-12 bg-cad-950 border border-crimson-700 text-crimson-400 font-mono font-bold text-lg mb-3 rounded-[2px]">
+                        ADM
+                    </div>
+                    <h1 class="font-display text-3xl font-bold text-bone uppercase">Acceso Administrador</h1>
+                    <p class="font-mono text-xs text-silver mt-1">Panel privado de JG Ingeniería</p>
+                </div>
+
+                <form id="admin-login-form" class="space-y-4">
+                    <div>
+                        <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Correo Electrónico</label>
+                        <input type="email" id="admin-email" required placeholder="admin@jgingenieria.com" class="cad-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Contraseña</label>
+                        <input type="password" id="admin-password" required placeholder="••••••••" class="cad-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+                    <button type="submit" class="btn-crimson w-full py-3 text-xs">
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-4 border-t border-cad-800 text-center">
+                    <button type="button" onclick="navigateTo('inicio')" class="font-mono text-xs text-silver hover:text-bone">
+                        ← Volver al sitio público
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-vista: Dashboard Privado Autenticado -->
+            <div id="admin-dashboard" class="hidden space-y-8">
+                <div class="blueprint-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="font-mono text-xs text-emerald-400 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            SESIÓN DE ADMINISTRADOR ACTIVA
+                        </div>
+                        <h1 class="font-display text-3xl font-bold text-bone uppercase mt-1">Dashboard JG Ingeniería</h1>
+                        <p id="admin-user-label" class="font-mono text-[11px] text-silver mt-0.5"></p>
+                    </div>
+                    <button type="button" id="admin-logout-btn" class="btn-steel px-5 py-2.5 text-xs shrink-0">
+                        Cerrar Sesión
+                    </button>
+                </div>
+
+                <!-- Formularios de Creación -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- 1. Agregar Producto a Tienda -->
+                    <div class="blueprint-card p-6 space-y-4">
+                        <div class="border-b border-cad-800 pb-3">
+                            <div class="font-mono text-[11px] text-crimson-400 font-bold">[NUEVO REGISTRO]</div>
+                            <h2 class="font-display text-2xl font-bold text-bone uppercase">Agregar Producto a Tienda</h2>
+                        </div>
+
+                        <form id="form-add-product" class="space-y-3.5">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">SKU</label>
+                                    <input type="text" id="prod-sku" required placeholder="SKU-301" class="cad-input w-full px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Precio ($)</label>
+                                    <input type="text" id="prod-price" required placeholder="$15.00" class="cad-input w-full px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Nombre del Producto</label>
+                                <input type="text" id="prod-name" required placeholder="Ej. Cargador GaN 65W" class="cad-input w-full px-3 py-2 text-xs">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Categoría</label>
+                                    <select id="prod-category" class="cad-input w-full px-3 py-2 text-xs">
+                                        <option value="accesorios">Accesorios Celular</option>
+                                        <option value="electronicos">Electrónicos</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Estado</label>
+                                    <select id="prod-status" class="cad-input w-full px-3 py-2 text-xs">
+                                        <option value="EN STOCK">EN STOCK</option>
+                                        <option value="BAJO PEDIDO">BAJO PEDIDO</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Imagen (Opcional)</label>
+                                <input type="text" id="prod-img-url" placeholder="https://... o vacío para imagen por defecto" class="cad-input w-full px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
+                                <textarea id="prod-desc" rows="2" required placeholder="Características principales..." class="cad-input w-full px-3 py-2 text-xs resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="btn-crimson w-full py-2.5 text-xs">
+                                + Publicar Producto
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 2. Agregar Proyecto 3D o Automatización -->
+                    <div class="blueprint-card p-6 space-y-4">
+                        <div class="border-b border-cad-800 pb-3">
+                            <div class="font-mono text-[11px] text-copper-400 font-bold">[NUEVO REGISTRO]</div>
+                            <h2 class="font-display text-2xl font-bold text-bone uppercase">Agregar Producto 3D / Automatización</h2>
+                        </div>
+
+                        <form id="form-add-project" class="space-y-3.5">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Sección</label>
+                                    <select id="proj-category" class="cad-input w-full px-3 py-2 text-xs">
+                                        <option value="3d">Impresión 3D (/3d)</option>
+                                        <option value="automatizacion">Automatización (/automatizacion)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Categoría 3D / Tecnología</label>
+                                    <select id="proj-tech" class="cad-input w-full px-3 py-2 text-xs">
+                                        <option value="Llaveros">Llaveros</option>
+                                        <option value="Prototipos">Prototipos</option>
+                                        <option value="Figuras &amp; Funkos">Figuras &amp; Funkos</option>
+                                        <option value="Cascos &amp; Cosplay">Cascos &amp; Cosplay</option>
+                                        <option value="PLC &amp; Control">PLC &amp; Control</option>
+                                        <option value="Diseño PCB">Diseño PCB</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="col-span-2">
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Nombre / Título</label>
+                                    <input type="text" id="proj-title" required placeholder="Ej. Llavero Personalizado" class="cad-input w-full px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Precio</label>
+                                    <input type="text" id="proj-price" placeholder="A cotizar" class="cad-input w-full px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Foto (Opcional)</label>
+                                <input type="text" id="proj-img-url" placeholder="https://... o vacío para placeholder" class="cad-input w-full px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
+                                <textarea id="proj-desc" rows="2" required placeholder="Describe el producto 3D o proyecto..." class="cad-input w-full px-3 py-2 text-xs resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="btn-crimson w-full py-2.5 text-xs">
+                                + Publicar en 3D / Automatización
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Listado de Ítems Publicados para Gestión -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="blueprint-card overflow-hidden">
+                        <div class="px-5 py-3.5 bg-cad-900 border-b border-cad-700 font-mono text-xs text-bone font-bold uppercase flex justify-between">
+                            <span>Productos en Tienda</span>
+                            <span id="admin-count-prod" class="text-crimson-400">0</span>
+                        </div>
+                        <div id="admin-list-products" class="divide-y divide-cad-800 max-h-80 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="blueprint-card overflow-hidden">
+                        <div class="px-5 py-3.5 bg-cad-900 border-b border-cad-700 font-mono text-xs text-bone font-bold uppercase flex justify-between">
+                            <span>Proyectos 3D &amp; Automatización</span>
+                            <span id="admin-count-proj" class="text-copper-400">0</span>
+                        </div>
+                        <div id="admin-list-projects" class="divide-y divide-cad-800 max-h-80 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER INFERIOR ==================== -->
+    <footer class="mt-12 bg-cad-950 border-t border-cad-700 font-mono text-[11px] text-silver">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-20 sm:pb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+                <span>© <span id="year-now"></span> JG INGENIERÍA // CUENCA, ECUADOR</span>
+                <button type="button" onclick="navigateTo('admin')" class="ml-2 px-2.5 py-1 bg-cad-900 border border-cad-700 text-silver hover:border-crimson-500 hover:text-crimson-400 transition-colors font-bold tracking-wider rounded-[2px]">
+                    [ ADMIN ]
+                </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-5 sm:pr-36">
+                <span class="text-copper-400">WA: +593 99 856 3653</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== BOTÓN FLOTANTE WHATSAPP ==================== -->
+    <button type="button" onclick="openWhatsApp('Hola Fernando, te escribo desde la web de JG Ingeniería.')" aria-label="WhatsApp JG Ingeniería"
+            class="fixed bottom-5 right-5 z-50 px-3.5 py-3 bg-cad-950 border border-emerald-500/70 text-emerald-400 hover:bg-emerald-500 hover:text-cad-950 font-mono text-xs font-bold rounded-[2px] shadow-xl flex items-center gap-2 transition-all">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>WHATSAPP</span>
+    </button>
+
+    <!-- ==================== LÓGICA FIREBASE + APP ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const WHATSAPP_NUMBER = '593998563653';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'jg-ingenieria-default';
+
+        // Estado en memoria
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let isAdminLoggedIn = false;
+        let productsList = [];
+        let projectsList = [];
+        let currentFilter = 'todos';
+        let current3DFilter = 'todos';
+
+        // Datos iniciales de respaldo con fotografías reales de alta calidad
+        const CATEGORY_IMAGES = {
+            'Llaveros': 'https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=600&q=80',
+            'Prototipos': 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=600&q=80',
+            'Figuras & Funkos': 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=80',
+            'Cascos & Cosplay': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80',
+            'PLC & Control': 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
+            'Diseño PCB': 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=600&q=80',
+            'accesorios': 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
+            'electronicos': 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
+        };
+
+        const DEFAULT_PRODUCTS = [
+            { id: 'def-p1', sku: 'SKU-101', name: 'Cargador Carga Rápida 33W', category: 'accesorios', price: '$14.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80', desc: 'Adaptador con protección contra sobrevoltaje y carga segura para smartphones.' },
+            { id: 'def-p2', sku: 'SKU-102', name: 'Cable USB-C Trenzado 2m', category: 'accesorios', price: '$7.50', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1591290619762-c588f7e8e86f?auto=format&fit=crop&w=600&q=80', desc: 'Alta durabilidad para carga rápida y transferencia de datos estable.' },
+            { id: 'def-p3', sku: 'SKU-103', name: 'Funda Antigolpes + Mica 9H', category: 'accesorios', price: '$10.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=600&q=80', desc: 'Protección integral para múltiples modelos de celular.' },
+            { id: 'def-p4', sku: 'SKU-201', name: 'Audífonos Inalámbricos TWS', category: 'electronicos', price: '$22.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80', desc: 'Audio nítido, baja latencia y estuche de carga compacto.' },
+            { id: 'def-p5', sku: 'SKU-202', name: 'Módulo Relé 4 Canales 5V', category: 'electronicos', price: '$6.50', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80', desc: 'Ideal para automatización, domótica y proyectos con microcontroladores.' },
+            { id: 'def-p6', sku: 'SKU-203', name: 'Multímetro Digital Compacto', category: 'electronicos', price: '$18.00', status: 'BAJO PEDIDO', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80', desc: 'Herramienta precisa para diagnóstico electrónico y mediciones diarias.' }
+        ];
+
+        const DEFAULT_PROJECTS = [
+            { id: 'def-j1', category: '3d', tech: 'Llaveros', price: 'A cotizar', title: 'Llaveros Personalizados', image: 'https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=600&q=80', desc: 'Logos, nombres, placas y diseños a pedido con acabados nítidos y resistentes.' },
+            { id: 'def-j2', category: '3d', tech: 'Prototipos', price: 'A cotizar', title: 'Prototipos Funcionales & Piezas a Medida', image: 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=600&q=80', desc: 'Soportes, carcasas electrónicas, adaptadores y repuestos fabricados según tus medidas.' },
+            { id: 'def-j3', category: '3d', tech: 'Figuras & Funkos', price: 'A cotizar', title: 'Figuras & Funkos Personalizados', image: 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=80', desc: 'Coleccionables, regalos especiales y miniaturas detalladas para exhibición.' },
+            { id: 'def-j6', category: '3d', tech: 'Cascos & Cosplay', price: 'A cotizar', title: 'Cascos & Réplicas Cosplay', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80', desc: 'Tamaño real, listos para exhibición, personalización de pintura o uso.' },
+            { id: 'def-j4', category: 'automatizacion', tech: 'PLC + Variador + Tablero', price: 'Proyecto', title: 'Tablero de Control para Motores', image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80', desc: 'Necesidad: Arranque seguro y control de velocidad. Solución: Armado de tablero con protecciones térmicas y lógica programable.' },
+            { id: 'def-j5', category: 'automatizacion', tech: 'Diseño PCB + Microcontrolador', price: 'Proyecto', title: 'Tarjeta Electrónica de Monitoreo', image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=600&q=80', desc: 'Necesidad: Lectura continua de variables. Solución: PCB diseñada a medida con sensores industriales y alertas.' }
+        ];
+
+        // Utilidad Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'border-crimson-500 text-crimson-400 bg-cad-950'
+                : 'border-emerald-500 text-emerald-400 bg-cad-950';
+            toast.className = `px-4 py-3 border ${colors} font-mono text-xs rounded-[2px] shadow-xl`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // Navegación Multipágina
+        window.navigateTo = function(route) {
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById('view-' + route);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-route') === route);
+            });
+
+            const ind = document.getElementById('route-indicator');
+            if (ind) ind.textContent = 'RUTA: /' + route;
+
+            document.getElementById('mobile-nav').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Enlaces externos (WhatsApp construido dinámicamente en JS)
+        window.openWhatsApp = function(msg) {
+            const proto = 'https://';
+            const host = 'wa' + '.me/';
+            const url = proto + host + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg || 'Hola Fernando, vengo de JG Ingeniería.');
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+        window.openInstagram = function() {
+            window.open('https://www.instagram.com/jg_ingenieria593?dmpr=MXR3amNldmVrZWZ2YQ==', '_blank', 'noopener,noreferrer');
+        };
+        window.openTikTok = function() {
+            window.open('https://www.tiktok.com/@jg_ingenieria', '_blank', 'noopener,noreferrer');
+        };
+
+        // Renderizado de Tienda
+        function renderTienda() {
+            const grid = document.getElementById('grid-tienda');
+            const source = productsList.length > 0 ? productsList : DEFAULT_PRODUCTS;
+            const filtered = currentFilter === 'todos' ? source : source.filter(p => p.category === currentFilter);
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="blueprint-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 bg-cad-950 border-b border-cad-800 overflow-hidden relative">
+                            <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO'}"
+                                 alt="${item.name}"
+                                 onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+INGENIERIA'"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cad-950/90 border border-cad-700 font-mono text-[10px] text-copper-400 font-bold">
+                                ${item.sku}
+                            </span>
+                            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 bg-cad-950/90 border ${item.status === 'EN STOCK' ? 'border-emerald-500/60 text-emerald-400' : 'border-amber-500/60 text-amber-400'} font-mono text-[10px]">
+                                ${item.status}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display text-2xl font-bold text-bone uppercase leading-tight">${item.name}</h3>
+                                <span class="font-mono text-sm font-bold text-crimson-400 shrink-0">${item.price}</span>
+                            </div>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <button type="button"
+                            onclick="openWhatsApp('Hola Fernando, quiero consultar disponibilidad de: ${item.name} [${item.sku}] (${item.price}) de JG Ingeniería.')"
+                            class="w-full btn-crimson py-2.5 px-3 text-[11px]">
+                            Consultar por WhatsApp
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Renderizado de Productos 3D y Automatización
+        function renderProjects() {
+            const source = projectsList.length > 0 ? projectsList : DEFAULT_PROJECTS;
+            const all3d = source.filter(p => p.category === '3d');
+            const p3d = current3DFilter === 'todos' ? all3d : all3d.filter(p => p.tech === current3DFilter);
+            const pAuto = source.filter(p => p.category === 'automatizacion');
+
+            document.getElementById('count-3d').textContent = p3d.length + ' productos';
+            document.getElementById('grid-3d').innerHTML = p3d.length === 0
+                ? '<div class="col-span-full blueprint-card p-6 text-center font-mono text-xs text-silver">No hay productos en esta categoría aún.</div>'
+                : p3d.map(item => `
+                <article class="blueprint-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="h-48 bg-cad-950 border-b border-cad-800 overflow-hidden relative">
+                            <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=PRODUCTO+3D'}"
+                                 alt="${item.title}"
+                                 onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+3D'"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cad-950/90 border border-cad-700 font-mono text-[10px] text-copper-400 font-bold uppercase">
+                                ${item.tech}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display text-2xl font-bold text-bone uppercase leading-tight">${item.title}</h3>
+                                <span class="font-mono text-xs font-bold text-crimson-400 shrink-0">${item.price || 'A cotizar'}</span>
+                            </div>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <button type="button"
+                            onclick="openWhatsApp('Hola Fernando, quiero cotizar el producto de Impresión 3D: ${item.title} (${item.tech}) de JG Ingeniería.')"
+                            class="w-full btn-crimson py-2.5 px-3 text-[11px]">
+                            Cotizar por WhatsApp
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            document.getElementById('count-auto').textContent = pAuto.length + ' registros';
+            document.getElementById('grid-auto').innerHTML = pAuto.map(item => `
+                <article class="blueprint-card overflow-hidden flex flex-col sm:flex-row">
+                    <div class="sm:w-2/5 h-44 sm:h-auto bg-cad-950 border-b sm:border-b-0 sm:border-r border-cad-800 overflow-hidden shrink-0">
+                        <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=AUTOMATIZACION'}"
+                             alt="${item.title}"
+                             onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+AUTO'"
+                             class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-5 flex flex-col justify-between flex-1">
+                        <div>
+                            <span class="font-mono text-[10px] text-crimson-400 uppercase font-bold">FICHA TÉCNICA // ${item.tech}</span>
+                            <h3 class="font-display text-2xl font-bold text-bone uppercase mt-1">${item.title}</h3>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <button type="button"
+                            onclick="openWhatsApp('Hola Fernando, vi el proyecto ${item.title} en JG Ingeniería y deseo información similar.')"
+                            class="mt-4 btn-steel px-3 py-2 text-[10px] self-start">
+                            Consultar Proyecto
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Renderizado de listas del Dashboard Admin
+        function renderAdminLists() {
+            const pBox = document.getElementById('admin-list-products');
+            const jBox = document.getElementById('admin-list-projects');
+
+            document.getElementById('admin-count-prod').textContent = productsList.length;
+            document.getElementById('admin-count-proj').textContent = projectsList.length;
+
+            pBox.innerHTML = productsList.length === 0
+                ? '<div class="p-5 font-mono text-xs text-silver">No hay productos guardados en la base de datos aún.</div>'
+                : productsList.map(item => `
+                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-cad-850/60">
+                        <div class="min-w-0">
+                            <div class="font-mono text-[10px] text-copper-400">${item.sku} · ${item.price}</div>
+                            <div class="text-sm font-bold text-bone truncate">${item.name}</div>
+                        </div>
+                        <button type="button" data-del-prod="${item.id}" class="del-prod-btn px-2.5 py-1.5 bg-cad-950 border border-crimson-700 text-crimson-400 hover:bg-crimson-700 hover:text-white font-mono text-[10px] rounded-[2px] shrink-0">
+                            Eliminar
+                        </button>
+                    </div>
+                `).join('');
+
+            jBox.innerHTML = projectsList.length === 0
+                ? '<div class="p-5 font-mono text-xs text-silver">No hay proyectos guardados en la base de datos aún.</div>'
+                : projectsList.map(item => `
+                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-cad-850/60">
+                        <div class="min-w-0">
+                            <div class="font-mono text-[10px] text-crimson-400 uppercase">${item.category} · ${item.tech}</div>
+                            <div class="text-sm font-bold text-bone truncate">${item.title}</div>
+                        </div>
+                        <button type="button" data-del-proj="${item.id}" class="del-proj-btn px-2.5 py-1.5 bg-cad-950 border border-crimson-700 text-crimson-400 hover:bg-crimson-700 hover:text-white font-mono text-[10px] rounded-[2px] shrink-0">
+                            Eliminar
+                        </button>
+                    </div>
+                `).join('');
+
+            // Bind eliminar
+            pBox.querySelectorAll('.del-prod-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!db || !currentUser) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'productos', btn.dataset.delProd));
+                        showToast('Producto eliminado.');
+                    } catch (e) {
+                        showToast('Error al eliminar producto.', 'error');
+                    }
+                });
+            });
+
+            jBox.querySelectorAll('.del-proj-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!db || !currentUser) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'proyectos', btn.dataset.delProj));
+                        showToast('Proyecto eliminado.');
+                    } catch (e) {
+                        showToast('Error al eliminar proyecto.', 'error');
+                    }
+                });
+            });
+        }
+
+        // Actualizar UI del Admin según sesión
+        function updateAdminUI() {
+            const loginBox = document.getElementById('admin-login-box');
+            const dashboard = document.getElementById('admin-dashboard');
+            const label = document.getElementById('admin-user-label');
+
+            if (isAdminLoggedIn && currentUser) {
+                loginBox.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                label.textContent = 'Usuario: ' + (currentUser.email || currentUser.uid);
+            } else {
+                loginBox.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+            }
+        }
+
+        // Inicializar Firebase
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    // Sin config externa: mostrar datos por defecto
+                    renderTienda();
+                    renderProjects();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Regla 3: Autenticar primero
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user && !user.isAnonymous) {
+                        isAdminLoggedIn = true;
+                    }
+                    updateAdminUI();
+                });
+
+                // Suscripción a colecciones públicas (Regla 1 y 2)
+                const prodCol = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
+                onSnapshot(prodCol, (snap) => {
+                    productsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderTienda();
+                    renderAdminLists();
+                }, () => {
+                    renderTienda();
+                });
+
+                const projCol = collection(db, 'artifacts', appId, 'public', 'data', 'proyectos');
+                onSnapshot(projCol, (snap) => {
+                    projectsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderProjects();
+                    renderAdminLists();
+                }, () => {
+                    renderProjects();
+                });
+
+            } catch (err) {
+                renderTienda();
+                renderProjects();
+            }
+        }
+
+        // Eventos DOM
+        document.getElementById('year-now').textContent = new Date().getFullYear();
+
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            document.getElementById('mobile-nav').classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.sku-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.sku-filter-btn').forEach(b => {
+                    b.classList.remove('bg-crimson-700', 'text-bone', 'font-bold', 'border-crimson-500');
+                    b.classList.add('bg-cad-950', 'text-silver', 'border-cad-700');
+                });
+                btn.classList.remove('bg-cad-950', 'text-silver', 'border-cad-700');
+                btn.classList.add('bg-crimson-700', 'text-bone', 'font-bold', 'border-crimson-500');
+                renderTienda();
+            });
+        });
+
+        document.querySelectorAll('.filter3d-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                current3DFilter = btn.getAttribute('data-filter3d');
+                document.querySelectorAll('.filter3d-btn').forEach(b => {
+                    b.classList.remove('bg-crimson-700', 'text-bone', 'font-bold', 'border-crimson-500');
+                    b.classList.add('bg-cad-950', 'text-silver', 'border-cad-700');
+                });
+                btn.classList.remove('bg-cad-950', 'text-silver', 'border-cad-700');
+                btn.classList.add('bg-crimson-700', 'text-bone', 'font-bold', 'border-crimson-500');
+                renderProjects();
+            });
+        });
+
+        // Formulario Contacto
+        document.getElementById('form-contact').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            const type = document.getElementById('contact-type').value;
+            const msg = document.getElementById('contact-msg').value.trim();
+            openWhatsApp(`Hola Fernando, soy ${name}. Escribo desde /contacto de JG Ingeniería:\n• Área: ${type}\n• Consulta: ${msg}`);
+        });
+
+        // Login Administrador
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!auth) {
+                showToast('Firebase Auth no está configurado aún.', 'error');
+                return;
+            }
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                currentUser = cred.user;
+                isAdminLoggedIn = true;
+                updateAdminUI();
+                showToast('Bienvenido al Panel de Administración.');
+            } catch (err) {
+                showToast('Credenciales incorrectas o usuario no registrado en Firebase Auth.', 'error');
+            }
+        });
+
+        // Logout Administrador
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+            if (auth) {
+                await signOut(auth);
+                isAdminLoggedIn = false;
+                await signInAnonymously(auth);
+                currentUser = auth.currentUser;
+            }
+            updateAdminUI();
+            showToast('Sesión cerrada.');
+        });
+
+        // Agregar Producto
+        document.getElementById('form-add-product').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+            const category = document.getElementById('prod-category').value;
+            const defaultImg = CATEGORY_IMAGES[category] || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO';
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'productos'), {
+                    sku: document.getElementById('prod-sku').value.trim().toUpperCase(),
+                    price: document.getElementById('prod-price').value.trim(),
+                    name: document.getElementById('prod-name').value.trim(),
+                    category: category,
+                    status: document.getElementById('prod-status').value,
+                    image: document.getElementById('prod-img-url').value.trim() || defaultImg,
+                    desc: document.getElementById('prod-desc').value.trim(),
+                    createdAt: Date.now()
+                });
+                e.target.reset();
+                showToast('Producto publicado correctamente.');
+            } catch (err) {
+                showToast('Error al publicar producto.', 'error');
+            }
+        });
+        // Agregar Proyecto / Producto 3D
+        document.getElementById('form-add-project').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+            const tech = document.getElementById('proj-tech').value;
+            const defaultImg = CATEGORY_IMAGES[tech] || 'https://placehold.co/600x400/11141a/e08b4a?text=JG+3D';
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'proyectos'), {
+                    category: document.getElementById('proj-category').value,
+                    tech: tech,
+                    title: document.getElementById('proj-title').value.trim(),
+                    price: document.getElementById('proj-price').value.trim() || 'A cotizar',
+                    image: document.getElementById('proj-img-url').value.trim() || defaultImg,
+                    desc: document.getElementById('proj-desc').value.trim(),
+                    createdAt: Date.now()
+                });
+                e.target.reset();
+                showToast('Producto / proyecto publicado correctamente.');
+            } catch (err) {
+                showToast('Error al publicar.', 'error');
+            }
+        });
+
+        // Arrancar
+        renderTienda();
+        renderProjects();
+        initFirebase();
+    </script>
+</body>
+</html>
