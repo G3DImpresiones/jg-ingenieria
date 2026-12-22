@@ -12,7 +12,7 @@
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const WHATSAPP_NUMBER = "593999999999"; // Cambia por tu número real de Cuenca
+    const WHATSAPP_NUMBER = "593999999999"; // Reemplaza por tu número real en Cuenca
 
     const firebaseConfig = {
       apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
@@ -29,9 +29,10 @@
 
     let categories = [];
     let products = [];
-    let activeCategoryId = null;
+    let quoteCart = [];
     let currentUser = null;
-    let storeSearch = "";
+    let activeCategoryId = null;
+    let activeSubcategoryId = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -57,123 +58,256 @@
       });
     }
 
-    function cardProductHTML(p) {
-      const catName = categories.find((c) => c.id === p.categoryId)?.name || "General";
+    function getCategoryName(id) {
+      return categories.find((c) => c.id === id)?.name || "";
+    }
+
+    function buildWhatsAppUrl(text) {
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    }
+
+    window.navigateTo = (view, opts = {}) => {
+      activeCategoryId = opts.categoryId ?? null;
+      activeSubcategoryId = opts.subcategoryId ?? null;
+      document.querySelectorAll("[data-view]").forEach((el) => {
+        el.classList.toggle("hidden", el.dataset.view !== view);
+      });
+      if (view === "category") renderCategoryPage();
+      if (view === "store") renderStore();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.quoteSingleProduct = (productId) => {
+      const p = products.find((item) => item.id === productId);
+      if (!p) return;
+      const cat = getCategoryName(p.categoryId);
+      const sub = getCategoryName(p.subcategoryId);
+      const lines = [
+        "Hola JG Ingeniería, quiero cotizar:",
+        `• Producto: ${p.name}`,
+        cat ? `• Categoría: ${cat}${sub ? " / " + sub : ""}` : "",
+        p.sku ? `• SKU: ${p.sku}` : "",
+        p.price ? `• Referencia: $${p.price}` : "• Referencia: A cotizar"
+      ].filter(Boolean);
+      window.open(buildWhatsAppUrl(lines.join("\n")), "_blank");
+    };
+
+    window.addToQuote = (productId) => {
+      const p = products.find((item) => item.id === productId);
+      if (!p) return;
+      const existing = quoteCart.find((item) => item.id === productId);
+      if (existing) existing.qty += 1;
+      else quoteCart.push({ id: p.id, name: p.name, sku: p.sku || "", price: p.price || "", qty: 1 });
+      renderQuoteBar();
+    };
+
+    window.changeQuoteQty = (productId, delta) => {
+      const idx = quoteCart.findIndex((item) => item.id === productId);
+      if (idx === -1) return;
+      quoteCart[idx].qty += delta;
+      if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1);
+      renderQuoteBar();
+    };
+
+    window.sendQuoteCart = () => {
+      if (!quoteCart.length) return;
+      const lines = ["Hola JG Ingeniería, solicito cotización de:", ""];
+      quoteCart.forEach((item) => {
+        lines.push(`• ${item.qty}x ${item.name}${item.sku ? " (SKU " + item.sku + ")" : ""}${item.price ? " — $" + item.price : ""}`);
+      });
+      window.open(buildWhatsAppUrl(lines.join("\n")), "_blank");
+    };
+
+    function renderQuoteBar() {
+      const bar = $("quote-bar");
+      const list = $("quote-items");
+      if (!bar || !list) return;
+      const totalItems = quoteCart.reduce((acc, i) => acc + i.qty, 0);
+      bar.classList.toggle("hidden", totalItems === 0);
+      $("quote-count").textContent = totalItems;
+      list.innerHTML = quoteCart.map((item) => `
+        <div class="flex items-center justify-between gap-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5">
+          <span class="truncate">${item.name}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeQuoteQty('${item.id}', -1)" class="px-1.5 py-0.5 rounded bg-zinc-800">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQuoteQty('${item.id}', 1)" class="px-1.5 py-0.5 rounded bg-zinc-800">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function productCardHTML(p) {
+      const cat = getCategoryName(p.categoryId);
+      const sub = getCategoryName(p.subcategoryId);
       return `
         <article class="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex flex-col">
           <img src="${p.image || 'https://placehold.co/800x500/18181b/e4e4e7?text=JG+Ingenieria'}" alt="${p.name}" class="aspect-video w-full object-cover" />
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-zinc-400">${catName}${p.sku ? ' · SKU ' + p.sku : ''}</span>
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400">
+                ${[cat, sub].filter(Boolean).join(" / ") || "Catálogo"}${p.sku ? " · SKU " + p.sku : ""}
+              </span>
               <h4 class="font-semibold text-white mt-0.5">${p.name}</h4>
-              <p class="text-sm text-zinc-400 mt-1">${p.description || ''}</p>
+              <p class="text-sm text-zinc-400 mt-1">${p.description || ""}</p>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
-              <span class="text-red-400 font-semibold">${p.price ? '$' + p.price : 'Cotizar'}</span>
-              <a target="_blank" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola JG Ingeniería, me interesa: ' + p.name)}"
-                 class="text-xs px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium">WhatsApp</a>
+            <div class="space-y-2 pt-2 border-t border-zinc-800/80">
+              <div class="flex items-center justify-between">
+                <span class="text-red-400 font-semibold">${p.price ? "$" + p.price : "A cotizar"}</span>
+                <button onclick="addToQuote('${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">+ Cotizar</button>
+              </div>
+              <button onclick="quoteSingleProduct('${p.id}')" class="w-full text-xs py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium">
+                Cotizar por WhatsApp
+              </button>
             </div>
           </div>
         </article>
       `;
     }
 
-    window.navigateTo = (view, categoryId = null) => {
-      activeCategoryId = categoryId;
-      document.querySelectorAll("[data-view]").forEach((el) => {
-        el.classList.toggle("hidden", el.dataset.view !== view);
-      });
-      if (view === "category") renderCategoryPage();
-      if (view === "store") renderStore();
-      if (view === "3d") renderSectionByType("3d", "3d-grid");
-      if (view === "automation") renderSectionByType("automation", "automation-grid");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
     function renderCategories() {
+      const roots = categories.filter((c) => !c.parentId);
       const grid = $("categories-grid");
-      const select = $("prod-category");
-      if (!grid || !select) return;
+      if (grid) {
+        grid.innerHTML = roots.map((cat) => {
+          const subCount = categories.filter((c) => c.parentId === cat.id).length;
+          return `
+            <button onclick="navigateTo('category', { categoryId: '${cat.id}' })"
+              class="group text-left rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-600/70 overflow-hidden transition">
+              <div class="aspect-video bg-zinc-950 overflow-hidden">
+                <img src="${cat.image || 'https://placehold.co/800x450/18181b/e4e4e7?text=Categoria'}" alt="${cat.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="p-4">
+                <span class="text-[11px] uppercase tracking-wider text-red-400">${subCount} subcategoría${subCount === 1 ? "" : "s"}</span>
+                <h3 class="font-semibold text-white text-lg mt-0.5">${cat.name}</h3>
+                <p class="text-sm text-zinc-400 mt-1 line-clamp-2">${cat.description || ""}</p>
+              </div>
+            </button>
+          `;
+        }).join("") || `<p class="text-zinc-400">Aún no hay categorías creadas. Entra a [ ADMIN ] para crear la primera.</p>`;
+      }
 
-      grid.innerHTML = categories.map((cat) => `
-        <button onclick="navigateTo('category', '${cat.id}')"
-          class="group text-left rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-600/70 overflow-hidden transition">
-          <div class="aspect-video bg-zinc-950 overflow-hidden">
-            <img src="${cat.image || 'https://placehold.co/800x450/18181b/e4e4e7?text=Categoria'}"
-                 alt="${cat.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-          </div>
-          <div class="p-4">
-            <h3 class="font-semibold text-white text-lg">${cat.name}</h3>
-            <p class="text-sm text-zinc-400 mt-1 line-clamp-2">${cat.description || ''}</p>
-          </div>
-        </button>
-      `).join("") || `<p class="text-zinc-400">Aún no hay categorías creadas. Entra a [ ADMIN ] para crear la primera.</p>`;
+      const parentSelect = $("cat-parent");
+      if (parentSelect) {
+        parentSelect.innerHTML = `<option value="">— Categoría principal —</option>` +
+          roots.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+      }
 
-      select.innerHTML = categories.map((cat) => `<option value="${cat.id}">${cat.name}</option>`).join("");
+      const prodCat = $("prod-category");
+      if (prodCat) {
+        const current = prodCat.value;
+        prodCat.innerHTML = `<option value="">Selecciona categoría</option>` +
+          roots.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+        if (current) prodCat.value = current;
+        syncProdSubcategories();
+      }
 
       const adminCatList = $("admin-cat-list");
       if (adminCatList) {
-        adminCatList.innerHTML = categories.map((cat) => `
-          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <img src="${cat.image || 'https://placehold.co/120x80/18181b/e4e4e7?text=Cat'}" class="w-14 h-10 object-cover rounded-lg" />
-              <span class="text-sm font-medium truncate">${cat.name}</span>
+        adminCatList.innerHTML = categories.map((cat) => {
+          const parentName = cat.parentId ? getCategoryName(cat.parentId) : "Principal";
+          return `
+            <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${cat.image || 'https://placehold.co/120x80/18181b/e4e4e7?text=Cat'}" class="w-14 h-10 object-cover rounded-lg" />
+                <div class="min-w-0">
+                  <div class="text-sm font-medium truncate">${cat.name}</div>
+                  <div class="text-xs text-zinc-400">${cat.parentId ? "Subcategoría de " + parentName : "Categoría principal"}</div>
+                </div>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="editDocImage('categories','${cat.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
+                <button onclick="deleteDocItem('categories','${cat.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
+              </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="editDocImage('categories','${cat.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
-              <button onclick="deleteDocItem('categories','${cat.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
+    }
+
+    function syncProdSubcategories() {
+      const catId = $("prod-category")?.value;
+      const subSelect = $("prod-subcategory");
+      if (!subSelect) return;
+      const subs = categories.filter((c) => c.parentId === catId);
+      subSelect.innerHTML = `<option value="">— Sin subcategoría —</option>` +
+        subs.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
     }
 
     function renderCategoryPage() {
       const cat = categories.find((c) => c.id === activeCategoryId);
+      const subs = categories.filter((c) => c.parentId === activeCategoryId);
       $("cat-title").textContent = cat ? cat.name : "Categoría";
       $("cat-desc").textContent = cat?.description || "";
-      const items = products.filter((p) => p.categoryId === activeCategoryId);
-      $("cat-products").innerHTML = items.map(cardProductHTML).join("") || `<p class="text-zinc-400">No hay productos en esta categoría todavía.</p>`;
-    }
 
-    function renderSectionByType(type, targetId) {
-      const el = $(targetId);
-      if (!el) return;
-      const items = products.filter((p) => p.section === type);
-      el.innerHTML = items.map(cardProductHTML).join("") || `<p class="text-zinc-400">Aún no hay elementos publicados en esta sección.</p>`;
+      const breadcrumb = $("cat-breadcrumb");
+      if (activeSubcategoryId) {
+        const sub = categories.find((c) => c.id === activeSubcategoryId);
+        breadcrumb.innerHTML = `
+          <button onclick="navigateTo('home')" class="hover:text-white">Inicio</button> /
+          <button onclick="navigateTo('category', { categoryId: '${activeCategoryId}' })" class="hover:text-white">${cat?.name || ""}</button> /
+          <span class="text-white">${sub?.name || ""}</span>
+        `;
+      } else {
+        breadcrumb.innerHTML = `
+          <button onclick="navigateTo('home')" class="hover:text-white">Inicio</button> /
+          <span class="text-white">${cat?.name || ""}</span>
+        `;
+      }
+
+      const subGrid = $("cat-subcategories");
+      subGrid.innerHTML = subs.map((s) => {
+        const active = s.id === activeSubcategoryId;
+        return `
+          <button onclick="navigateTo('category', { categoryId: '${activeCategoryId}', subcategoryId: '${s.id}' })"
+            class="text-left rounded-2xl border overflow-hidden transition ${active ? 'bg-zinc-800 border-red-500' : 'bg-zinc-900 border-zinc-800 hover:border-zinc-600'}">
+            <img src="${s.image || 'https://placehold.co/600x340/18181b/e4e4e7?text=Subcategoria'}" class="aspect-video w-full object-cover" />
+            <div class="p-3">
+              <div class="font-semibold text-sm">${s.name}</div>
+              <div class="text-xs text-zinc-400 line-clamp-1">${s.description || ""}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+      subGrid.classList.toggle("hidden", subs.length === 0);
+
+      const items = products.filter((p) => {
+        if (activeSubcategoryId) return p.subcategoryId === activeSubcategoryId;
+        return p.categoryId === activeCategoryId;
+      });
+      $("cat-products").innerHTML = items.map(productCardHTML).join("") ||
+        `<p class="text-zinc-400">No hay productos publicados aquí todavía.</p>`;
     }
 
     function renderStore() {
-      const el = $("store-grid");
-      if (!el) return;
-      const q = storeSearch.trim().toLowerCase();
+      const q = ($("store-search")?.value || "").trim().toLowerCase();
       const items = products.filter((p) => {
-        if (p.section && p.section !== "store") return false;
         if (!q) return true;
         return (p.name || "").toLowerCase().includes(q) ||
-               (p.description || "").toLowerCase().includes(q) ||
-               (p.sku || "").toLowerCase().includes(q);
+               (p.sku || "").toLowerCase().includes(q) ||
+               (p.description || "").toLowerCase().includes(q);
       });
-      el.innerHTML = items.map(cardProductHTML).join("") || `<p class="text-zinc-400">Sin resultados para tu búsqueda.</p>`;
+      $("store-grid").innerHTML = items.map(productCardHTML).join("") ||
+        `<p class="text-zinc-400">Sin resultados para "${q}".</p>`;
     }
 
     function renderAdminProducts() {
       const wrap = $("admin-prod-list");
       if (!wrap) return;
       wrap.innerHTML = products.map((p) => {
-        const catName = categories.find((c) => c.id === p.categoryId)?.name || "Sin categoría";
+        const path = [getCategoryName(p.categoryId), getCategoryName(p.subcategoryId)].filter(Boolean).join(" / ");
         return `
           <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${p.image || 'https://placehold.co/120x80/18181b/e4e4e7?text=Item'}" class="w-14 h-10 object-cover rounded-lg" />
               <div class="min-w-0">
                 <div class="text-sm font-medium truncate">${p.name}</div>
-                <div class="text-xs text-zinc-400">${catName} · ${p.section || 'store'} · ${p.price ? '$' + p.price : 'Cotizar'}</div>
+                <div class="text-xs text-zinc-400">${path || "Sin categoría"} · ${p.price ? "$" + p.price : "A cotizar"}</div>
               </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="editDocImage('products','${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
-              <button onclick="deleteDocItem('products','${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="editDocImage('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
+              <button onclick="deleteDocItem('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
             </div>
           </div>
         `;
@@ -194,15 +328,14 @@
     };
 
     document.addEventListener("DOMContentLoaded", () => {
+      $("prod-category").addEventListener("change", syncProdSubcategories);
+      $("store-search").addEventListener("input", renderStore);
+
       $("cat-file").addEventListener("change", async (e) => {
         if (e.target.files?.[0]) $("cat-image").value = await compressImage(e.target.files[0]);
       });
       $("prod-file").addEventListener("change", async (e) => {
         if (e.target.files?.[0]) $("prod-image").value = await compressImage(e.target.files[0]);
-      });
-      $("store-search").addEventListener("input", (e) => {
-        storeSearch = e.target.value;
-        renderStore();
       });
 
       $("login-form").addEventListener("submit", async (e) => {
@@ -220,20 +353,21 @@
         if (!currentUser) return alert("Inicia sesión primero.");
         await addDoc(collection(db, "categories"), {
           name: $("cat-name").value.trim(),
+          parentId: $("cat-parent").value || null,
           description: $("cat-desc-input").value.trim(),
           image: $("cat-image").value.trim(),
           createdAt: Date.now()
         });
         e.target.reset();
-        alert("Categoría creada.");
+        alert("Categoría/subcategoría guardada.");
       });
 
       $("prod-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentUser) return alert("Inicia sesión primero.");
         await addDoc(collection(db, "products"), {
-          section: $("prod-section").value,
           categoryId: $("prod-category").value,
+          subcategoryId: $("prod-subcategory").value || null,
           sku: $("prod-sku").value.trim(),
           name: $("prod-name").value.trim(),
           price: $("prod-price").value.trim(),
@@ -242,6 +376,7 @@
           createdAt: Date.now()
         });
         e.target.reset();
+        syncProdSubcategories();
         alert("Producto guardado.");
       });
 
@@ -262,8 +397,6 @@
         products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderAdminProducts();
         renderStore();
-        renderSectionByType("3d", "3d-grid");
-        renderSectionByType("automation", "automation-grid");
         if (activeCategoryId) renderCategoryPage();
       });
     });
@@ -275,89 +408,40 @@
       <button onclick="navigateTo('home')" class="font-bold tracking-tight text-lg shrink-0">
         JG <span class="text-red-500">Ingeniería</span>
       </button>
-      <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm overflow-x-auto">
-        <button onclick="navigateTo('home')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Inicio</button>
-        <button onclick="navigateTo('3d')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Impresión 3D</button>
-        <button onclick="navigateTo('automation')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Automatización</button>
-        <button onclick="navigateTo('store')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Tienda</button>
-        <button onclick="navigateTo('contact')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Contacto</button>
-        <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 font-medium shrink-0">[ ADMIN ]</button>
+      <nav class="flex items-center gap-2 text-xs sm:text-sm">
+        <button onclick="navigateTo('home')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Categorías</button>
+        <button onclick="navigateTo('store')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-900">Catálogo</button>
+        <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 font-medium">[ ADMIN ]</button>
       </nav>
     </div>
   </header>
 
   <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
     <section data-view="home" class="space-y-8">
-      <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-8 space-y-6">
-        <div>
-          <p class="text-xs uppercase tracking-widest text-red-400">Cuenca · Ecuador</p>
-          <h1 class="text-3xl md:text-5xl font-bold mt-2">Impresión 3D, Automatización y Tienda</h1>
-          <p class="text-zinc-400 mt-3 max-w-2xl">Soluciones técnicas para talleres, negocios y proyectos personalizados. Entra a cualquier categoría para ver los productos publicados.</p>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3"><strong class="text-white">+50</strong> <span class="text-zinc-400 block">Proyectos entregados</span></div>
-          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3"><strong class="text-white">Cuenca</strong> <span class="text-zinc-400 block">Atención directa</span></div>
-          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3"><strong class="text-white">Garantía</strong> <span class="text-zinc-400 block">Soporte técnico</span></div>
-          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3"><strong class="text-white">Ecuador</strong> <span class="text-zinc-400 block">Envíos nacionales</span></div>
-        </div>
+      <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-8">
+        <p class="text-xs uppercase tracking-widest text-red-400">Cuenca · Ecuador</p>
+        <h1 class="text-3xl md:text-5xl font-bold mt-2">Catálogo y Cotizaciones JG Ingeniería</h1>
+        <p class="text-zinc-400 mt-3 max-w-2xl">Explora categorías y subcategorías (como Impresión 3D → Llaveros o Automatización) y arma tu cotización directa por WhatsApp.</p>
       </div>
-      <div class="space-y-3">
-        <h2 class="text-xl font-semibold">Categorías</h2>
-        <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-      </div>
+      <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
     <section data-view="category" class="hidden space-y-6">
-      <button onclick="navigateTo('home')" class="text-sm text-zinc-400 hover:text-white">← Volver a categorías</button>
+      <div id="cat-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap gap-1.5"></div>
       <div>
         <h2 id="cat-title" class="text-3xl font-bold"></h2>
         <p id="cat-desc" class="text-zinc-400 mt-1"></p>
       </div>
+      <div id="cat-subcategories" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
       <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <section data-view="3d" class="hidden space-y-6">
-      <h2 class="text-3xl font-bold">Impresión 3D</h2>
-      <div class="grid sm:grid-cols-3 gap-4 text-sm">
-        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4"><strong class="text-red-400">1. Idea o foto</strong><p class="text-zinc-400 mt-1">Envías referencia o medida por WhatsApp.</p></div>
-        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4"><strong class="text-red-400">2. Cotización</strong><p class="text-zinc-400 mt-1">Confirmamos acabado, tiempo y precio.</p></div>
-        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4"><strong class="text-red-400">3. Entrega</strong><p class="text-zinc-400 mt-1">Retiro en Cuenca o envío a todo el país.</p></div>
-      </div>
-      <div id="3d-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <section data-view="automation" class="hidden space-y-6">
-      <h2 class="text-3xl font-bold">Automatización & Electrónica</h2>
-      <div id="automation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
     <section data-view="store" class="hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-3xl font-bold">Tienda</h2>
-          <p class="text-sm text-zinc-400">Entregas en Cuenca · Envíos nacionales · Garantía directa</p>
-        </div>
-        <input id="store-search" placeholder="Buscar por nombre o SKU..." class="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2 text-sm w-full sm:w-72" />
+        <h2 class="text-3xl font-bold">Todo el catálogo</h2>
+        <input id="store-search" placeholder="Buscar producto o SKU..." class="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2 text-sm w-full sm:w-72" />
       </div>
       <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <section data-view="contact" class="hidden max-w-3xl space-y-6">
-      <h2 class="text-3xl font-bold">Contacto & FAQ</h2>
-      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-2 text-sm text-zinc-300">
-        <p><strong>Ubicación:</strong> Cuenca, Ecuador</p>
-        <p><strong>Horario:</strong> Lunes a Sábado, 08:30 – 19:00</p>
-      </div>
-      <div class="space-y-3 text-sm">
-        <details class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4">
-          <summary class="font-medium cursor-pointer">¿Hacen envíos fuera de Cuenca?</summary>
-          <p class="text-zinc-400 mt-2">Sí, coordinamos envíos a todo el Ecuador.</p>
-        </details>
-        <details class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4">
-          <summary class="font-medium cursor-pointer">¿Cómo pido algo si no tengo archivo 3D?</summary>
-          <p class="text-zinc-400 mt-2">Escríbenos por WhatsApp con fotos o medidas para evaluar el diseño.</p>
-        </details>
-      </div>
     </section>
 
     <section data-view="admin" class="hidden max-w-4xl mx-auto space-y-6">
@@ -378,27 +462,24 @@
 
         <div class="grid md:grid-cols-2 gap-6">
           <form id="cat-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-3">
-            <h3 class="font-semibold text-lg">Nueva Categoría</h3>
-            <input id="cat-name" required placeholder="Nombre (ej. Llaveros 3D)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
+            <h3 class="font-semibold text-lg">Crear Categoría / Subcategoría</h3>
+            <input id="cat-name" required placeholder="Nombre (ej. Impresión 3D o Llaveros)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
+            <select id="cat-parent" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2"></select>
             <input id="cat-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <input id="cat-image" placeholder="URL de imagen (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="cat-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
-            <button class="w-full rounded-xl bg-red-600 hover:bg-red-500 py-2 font-medium">Crear categoría</button>
+            <button class="w-full rounded-xl bg-red-600 hover:bg-red-500 py-2 font-medium">Guardar categoría</button>
           </form>
 
           <form id="prod-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-3">
-            <h3 class="font-semibold text-lg">Nuevo Producto</h3>
-            <select id="prod-section" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2">
-              <option value="store">Tienda</option>
-              <option value="3d">Impresión 3D</option>
-              <option value="automation">Automatización</option>
-            </select>
+            <h3 class="font-semibold text-lg">Crear Producto</h3>
             <select id="prod-category" required class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2"></select>
+            <select id="prod-subcategory" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2"></select>
             <input id="prod-sku" placeholder="SKU (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <input id="prod-name" required placeholder="Nombre del producto" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
-            <input id="prod-price" placeholder="Precio (ej. 12.50)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
+            <input id="prod-price" placeholder="Precio referencial (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <input id="prod-image" placeholder="URL de imagen (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
@@ -410,16 +491,27 @@
 
         <div class="grid md:grid-cols-2 gap-6">
           <div class="space-y-2">
-            <h3 class="font-semibold">Categorías creadas</h3>
+            <h3 class="font-semibold">Categorías y subcategorías</h3>
             <div id="admin-cat-list" class="space-y-2"></div>
           </div>
           <div class="space-y-2">
-            <h3 class="font-semibold">Productos guardados</h3>
+            <h3 class="font-semibold">Productos</h3>
             <div id="admin-prod-list" class="space-y-2"></div>
           </div>
         </div>
       </div>
     </section>
   </main>
+
+  <aside id="quote-bar" class="hidden fixed bottom-4 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-zinc-900 border border-zinc-700 p-4 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between text-sm font-semibold">
+      <span>Cotización (<span id="quote-count">0</span>)</span>
+      <button onclick="quoteCart=[]; renderQuoteBar();" class="text-xs text-zinc-400 hover:text-white">Limpiar</button>
+    </div>
+    <div id="quote-items" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+    <button onclick="sendQuoteCart()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium">
+      Enviar cotización por WhatsApp
+    </button>
+  </aside>
 </body>
 </html>
