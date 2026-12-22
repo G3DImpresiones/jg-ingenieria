@@ -379,7 +379,7 @@
                         <div>
                             <div class="font-mono text-[11px] text-crimson-400 font-bold mb-3">[MOD-03]</div>
                             <h3 class="font-display text-2xl font-bold text-bone uppercase group-hover:text-crimson-400 transition-colors">Impresión 3D</h3>
-                            <p class="text-silver text-xs mt-2 leading-relaxed">Prototipado rápido, repuestos mecánicos y carcasas en PLA+, PETG, TPU y ABS.</p>
+                            <p class="text-silver text-xs mt-2 leading-relaxed">Llaveros, prototipos funcionales, figuras tipo Funko, cascos y piezas a pedido.</p>
                         </div>
                         <div class="mt-5 pt-3 border-t border-cad-800 font-mono text-[11px] text-copper-400 flex justify-between">
                             <span>COTIZAR 3D</span><span>→</span>
@@ -744,7 +744,7 @@
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Imagen (Opcional)</label>
-                                <input type="text" id="prod-img-url" placeholder="https://... o vacío para imagen por defecto" class="cad-input w-full px-3 py-2 text-xs">
+                                <input type="text" id="prod-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
@@ -796,7 +796,7 @@
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Foto (Opcional)</label>
-                                <input type="text" id="proj-img-url" placeholder="https://... o vacío para placeholder" class="cad-input w-full px-3 py-2 text-xs">
+                                <input type="text" id="proj-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
@@ -874,7 +874,7 @@
         let currentFilter = 'todos';
         let current3DFilter = 'todos';
 
-        // Datos iniciales de respaldo con fotografías reales de alta calidad
+        // Diccionario de imágenes referenciales por categoría
         const CATEGORY_IMAGES = {
             'Llaveros': 'https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=600&q=80',
             'Prototipos': 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=600&q=80',
@@ -958,7 +958,7 @@
                 <article class="blueprint-card overflow-hidden flex flex-col justify-between">
                     <div>
                         <div class="h-44 bg-cad-950 border-b border-cad-800 overflow-hidden relative">
-                            <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO'}"
+                            <img src="${item.image || CATEGORY_IMAGES[item.category] || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO'}"
                                  alt="${item.name}"
                                  onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+INGENIERIA'"
                                  class="w-full h-full object-cover">
@@ -1002,7 +1002,7 @@
                 <article class="blueprint-card overflow-hidden flex flex-col justify-between">
                     <div>
                         <div class="h-48 bg-cad-950 border-b border-cad-800 overflow-hidden relative">
-                            <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=PRODUCTO+3D'}"
+                            <img src="${item.image || CATEGORY_IMAGES[item.tech] || 'https://placehold.co/600x400/11141a/dc2626?text=PRODUCTO+3D'}"
                                  alt="${item.title}"
                                  onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+3D'"
                                  class="w-full h-full object-cover">
@@ -1032,7 +1032,7 @@
             document.getElementById('grid-auto').innerHTML = pAuto.map(item => `
                 <article class="blueprint-card overflow-hidden flex flex-col sm:flex-row">
                     <div class="sm:w-2/5 h-44 sm:h-auto bg-cad-950 border-b sm:border-b-0 sm:border-r border-cad-800 overflow-hidden shrink-0">
-                        <img src="${item.image || 'https://placehold.co/600x400/11141a/dc2626?text=AUTOMATIZACION'}"
+                        <img src="${item.image || CATEGORY_IMAGES[item.tech] || 'https://placehold.co/600x400/11141a/dc2626?text=AUTOMATIZACION'}"
                              alt="${item.title}"
                              onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+AUTO'"
                              class="w-full h-full object-cover">
@@ -1134,18 +1134,24 @@
         // Inicializar Firebase
         async function initFirebase() {
             try {
-                if (typeof __firebase_config === 'undefined') {
-                    // Sin config externa: mostrar datos por defecto
-                    renderTienda();
-                    renderProjects();
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
+                // Configuración real de tu proyecto Firebase (jg-ingenieria-36062)
+                const defaultFirebaseConfig = {
+                    apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
+                    authDomain: "jg-ingenieria-36062.firebaseapp.com",
+                    projectId: "jg-ingenieria-36062",
+                    storageBucket: "jg-ingenieria-36062.firebasestorage.app",
+                    messagingSenderId: "343287323004",
+                    appId: "1:343287323004:web:d69312e063a73dac962cf9"
+                };
+
+                const firebaseConfig = typeof __firebase_config !== 'undefined'
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Regla 3: Autenticar primero
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
@@ -1162,7 +1168,6 @@
                     updateAdminUI();
                 });
 
-                // Suscripción a colecciones públicas (Regla 1 y 2)
                 const prodCol = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
                 onSnapshot(prodCol, (snap) => {
                     productsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1284,6 +1289,7 @@
                 showToast('Error al publicar producto.', 'error');
             }
         });
+
         // Agregar Proyecto / Producto 3D
         document.getElementById('form-add-project').addEventListener('submit', async (e) => {
             e.preventDefault();
