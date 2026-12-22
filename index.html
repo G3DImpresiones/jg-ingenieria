@@ -1,1601 +1,287 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología</title>
-    <meta name="description" content="JG Ingeniería por el Ing. Fernando Guerrero en Cuenca, Ecuador. Soluciones en automatización industrial, proyectos electrónicos, impresión 3D (llaveros, prototipos, figuras y cascos) y tienda de accesorios.">
-    <meta name="theme-color" content="#0a0c10">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JG Ingeniería — Cuenca</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    <!-- Favicon (Icono en la pestaña del navegador) -->
-    <link rel="icon" type="image/jpeg" href="logo.jpeg">
-    <link rel="apple-touch-icon" href="logo.jpeg">
-    <!-- Open Graph / Vista previa profesional al compartir en WhatsApp, Instagram y Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología">
-    <meta property="og:description" content="Automatización industrial, proyectos electrónicos, impresión 3D personalizada y venta de productos tecnológicos en Cuenca, Ecuador.">
-    <meta property="og:image" content="logo.jpeg">
-    <meta property="og:locale" content="es_EC">
+    const firebaseConfig = {
+      apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
+      authDomain: "jg-ingenieria-36062.firebaseapp.com",
+      projectId: "jg-ingenieria-36062",
+      storageBucket: "jg-ingenieria-36062.firebasestorage.app",
+      messagingSenderId: "343287323004",
+      appId: "1:343287323004:web:d69312e063a73dac962cf9"
+    };
 
-    <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="JG Ingeniería // Electrónica, Automatización, Impresión 3D & Tecnología">
-    <meta name="twitter:description" content="Soluciones técnicas a medida, impresión 3D y accesorios tecnológicos en Cuenca, Ecuador.">
-    <meta name="twitter:image" content="logo.jpeg">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        cad: {
-                            950: '#09090b',
-                            900: '#121215',
-                            850: '#18181b',
-                            800: '#202024',
-                            700: '#27272a',
-                            600: '#3f3f46',
-                        },
-                        crimson: {
-                            900: '#4c0f13',
-                            800: '#6e161b',
-                            700: '#8b1e24',
-                            600: '#b91c1c',
-                            500: '#dc2626',
-                            400: '#f87171',
-                        },
-                        copper: {
-                            400: '#fb923c',
-                            500: '#f97316',
-                        },
-                        bone: '#fafafa',
-                        silver: '#a1a1aa',
-                    }
-                }
-            }
-        }
-    </script>
+    let categories = [];
+    let products = [];
+    let activeCategoryId = null;
+    let currentUser = null;
 
-    <style>
-        /* Nuevo Diseño: Dark Cyber / Industrial High-Tech */
-        body {
-            background-color: #050608;
-            color: #f4f4f5;
-            background-image:
-                radial-gradient(rgba(220, 38, 38, 0.14) 1px, transparent 1px),
-                radial-gradient(ellipse 70% 45% at 50% -10%, rgba(185, 28, 28, 0.22), transparent 65%),
-                radial-gradient(circle at 90% 80%, rgba(249, 115, 22, 0.08), transparent 40%);
-            background-size: 28px 28px, 100% 100%, 100% 100%;
-            overflow-x: hidden;
-        }
+    const $ = (id) => document.getElementById(id);
 
-        /* Tarjetas Dark Glass con borde luminoso */
-        .blueprint-card {
-            position: relative;
-            background: rgba(14, 16, 22, 0.85);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
-            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
-        }
-        .blueprint-card:hover {
-            border-color: rgba(239, 68, 68, 0.55);
-            box-shadow: 0 0 28px -8px rgba(220, 38, 38, 0.38), 0 18px 36px -14px rgba(0, 0, 0, 0.9);
-            transform: translateY(-2px);
-        }
+    function compressImage(file, maxWidth = 900, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-        /* Glow intenso para el logo */
-        .logo-glow {
-            box-shadow: 0 0 40px -10px rgba(220, 38, 38, 0.55);
-        }
+    window.navigateTo = (view, categoryId = null) => {
+      activeCategoryId = categoryId;
+      document.querySelectorAll("[data-view]").forEach((el) => {
+        el.classList.toggle("hidden", el.dataset.view !== view);
+      });
+      if (view === "category") renderCategoryPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
-        /* Botón principal con brillo neón sutil */
-        .btn-crimson {
-            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
-            color: #ffffff;
-            font-family: 'Inter', sans-serif;
-            font-weight: 600;
-            border: 1px solid rgba(248, 113, 113, 0.4);
-            border-radius: 10px;
-            box-shadow: 0 0 18px -6px rgba(220, 38, 38, 0.6);
-            transition: all 0.2s ease;
-            letter-spacing: 0.02em;
-        }
-        .btn-crimson:hover {
-            filter: brightness(1.12);
-            box-shadow: 0 0 26px -4px rgba(239, 68, 68, 0.75);
-            transform: translateY(-1px);
-        }
+    function renderCategories() {
+      const grid = $("categories-grid");
+      const select = $("prod-category");
+      if (!grid || !select) return;
 
-        .btn-steel {
-            background-color: rgba(255, 255, 255, 0.05);
-            color: #f4f4f5;
-            font-family: 'Inter', sans-serif;
-            font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 10px;
-            transition: all 0.2s ease;
-        }
-        .btn-steel:hover {
-            background-color: rgba(255, 255, 255, 0.12);
-            border-color: rgba(248, 113, 113, 0.5);
-        }
+      grid.innerHTML = categories.map((cat) => `
+        <button onclick="navigateTo('category', '${cat.id}')"
+          class="group text-left rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-600/70 overflow-hidden transition">
+          <div class="aspect-video bg-zinc-950 overflow-hidden">
+            <img src="${cat.image || 'https://placehold.co/800x450/18181b/e4e4e7?text=JG+Ingenieria'}"
+                 alt="${cat.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-4">
+            <h3 class="font-semibold text-white text-lg">${cat.name}</h3>
+            <p class="text-sm text-zinc-400 mt-1 line-clamp-2">${cat.description || ''}</p>
+          </div>
+        </button>
+      `).join("") || `<p class="text-zinc-400">Aún no hay categorías creadas. Entra a Admin para crear la primera.</p>`;
 
-        /* Inputs oscuros de alto contraste */
-        .cad-input {
-            background-color: rgba(9, 11, 15, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            color: #f4f4f5;
-            font-family: 'Inter', sans-serif;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .cad-input:focus {
-            outline: none;
-            background-color: #0b0d12;
-            border-color: #ef4444;
-            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
-        }
+      select.innerHTML = categories.map((cat) =>
+        `<option value="${cat.id}">${cat.name}</option>`
+      ).join("");
 
-        /* Pestañas de navegación */
-        .nav-tab {
-            border-radius: 8px;
-            height: auto;
-            padding: 0.45rem 0.95rem;
-            color: #a1a1aa;
-        }
-        .nav-tab:hover {
-            color: #f4f4f5;
-            background-color: rgba(255, 255, 255, 0.06);
-        }
-        .nav-tab.active {
-            color: #ffffff;
-            border-bottom: none;
-            background: linear-gradient(135deg, #b91c1c, #dc2626);
-            box-shadow: 0 0 14px -4px rgba(220, 38, 38, 0.7);
-        }
+      const adminCatList = $("admin-cat-list");
+      if (adminCatList) {
+        adminCatList.innerHTML = categories.map((cat) => `
+          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${cat.image || 'https://placehold.co/120x80/18181b/e4e4e7?text=Cat'}" class="w-14 h-10 object-cover rounded-lg" />
+              <span class="text-sm font-medium truncate">${cat.name}</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="editCategoryImage('${cat.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
+              <button onclick="deleteCategory('${cat.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
 
-        /* Restaurar colores oscuros en toda la interfaz */
-        .text-bone { color: #f4f4f5 !important; }
-        .text-silver { color: #a1a1aa !important; }
-        .bg-cad-950 { background-color: #050608 !important; }
-        .bg-cad-950\/80 { background-color: rgba(8, 10, 14, 0.85) !important; }
-        .bg-cad-950\/60 { background-color: rgba(10, 12, 18, 0.75) !important; }
-        .bg-cad-900 { background-color: #0e1016 !important; }
-        .bg-cad-900\/95 { background-color: rgba(14, 16, 22, 0.96) !important; }
-        .border-cad-700, .border-cad-800 { border-color: rgba(255, 255, 255, 0.08) !important; }
-        .divide-cad-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255, 255, 255, 0.08) !important; }
-        .bg-white\/5 { background-color: rgba(255, 255, 255, 0.04) !important; }
-        .border-white\/10, .border-white\/5 { border-color: rgba(255, 255, 255, 0.08) !important; }
-        .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1) !important; }
+    function renderCategoryPage() {
+      const cat = categories.find((c) => c.id === activeCategoryId);
+      $("cat-title").textContent = cat ? cat.name : "Categoría";
+      $("cat-desc").textContent = cat?.description || "";
+      const items = products.filter((p) => p.categoryId === activeCategoryId);
+      $("cat-products").innerHTML = items.map((p) => `
+        <article class="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex flex-col">
+          <img src="${p.image || 'https://placehold.co/800x500/18181b/e4e4e7?text=Producto'}" alt="${p.name}" class="aspect-video w-full object-cover" />
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h4 class="font-semibold text-white">${p.name}</h4>
+              <p class="text-sm text-zinc-400 mt-1">${p.description || ''}</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-red-400 font-semibold">${p.price ? '$' + p.price : 'Cotizar'}</span>
+              <a target="_blank" href="https://wa.me/593999999999?text=${encodeURIComponent('Hola JG Ingeniería, me interesa: ' + p.name)}"
+                 class="text-xs px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium">WhatsApp</a>
+            </div>
+          </div>
+        </article>
+      `).join("") || `<p class="text-zinc-400">No hay productos en esta categoría todavía.</p>`;
+    }
 
-        /* Badges flotantes sobre fotografías */
-        .h-48 span.bg-cad-950\/80,
-        .h-52 span.bg-cad-950\/80 {
-            background-color: rgba(5, 6, 8, 0.82) !important;
-            border-color: rgba(255, 255, 255, 0.16) !important;
-        }
+    function renderAdminProducts() {
+      const wrap = $("admin-prod-list");
+      if (!wrap) return;
+      wrap.innerHTML = products.map((p) => {
+        const catName = categories.find((c) => c.id === p.categoryId)?.name || "Sin categoría";
+        return `
+          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${p.image || 'https://placehold.co/120x80/18181b/e4e4e7?text=Item'}" class="w-14 h-10 object-cover rounded-lg" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate">${p.name}</div>
+                <div class="text-xs text-zinc-400">${catName} · ${p.price ? '$' + p.price : 'Cotizar'}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="editProductImage('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Imagen</button>
+              <button onclick="deleteProduct('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
-        /* Transición de vistas suave */
-        .page-view {
-            display: none;
-            animation: viewEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .page-view.active { display: block; }
-        @keyframes viewEnter {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    window.editCategoryImage = async (id) => {
+      if (!currentUser) return alert("Inicia sesión primero.");
+      const url = prompt("Pega la nueva URL de imagen para la categoría:");
+      if (!url) return;
+      await updateDoc(doc(db, "categories", id), { image: url.trim() });
+    };
 
-        /* Toast de notificaciones */
-        #toast-container {
-            position: fixed;
-            top: 84px;
-            right: 20px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+    window.deleteCategory = async (id) => {
+      if (!currentUser) return alert("Inicia sesión primero.");
+      await deleteDoc(doc(db, "categories", id));
+    };
 
-        /* Scrollbar oscura */
-        ::-webkit-scrollbar { width: 7px; height: 7px; }
-        ::-webkit-scrollbar-track { background: #050608; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
-    </style>
+    window.deleteProduct = async (id) => {
+      if (!currentUser) return alert("Inicia sesión primero.");
+      await deleteDoc(doc(db, "products", id));
+    };
+
+    window.editProductImage = async (id) => {
+      if (!currentUser) return alert("Inicia sesión primero.");
+      const url = prompt("Pega la nueva URL de imagen (o deja vacío para cancelar):");
+      if (!url) return;
+      await updateDoc(doc(db, "products", id), { image: url.trim() });
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      $("cat-file").addEventListener("change", async (e) => {
+        if (!e.target.files?.[0]) return;
+        $("cat-image").value = await compressImage(e.target.files[0]);
+      });
+      $("prod-file").addEventListener("change", async (e) => {
+        if (!e.target.files?.[0]) return;
+        $("prod-image").value = await compressImage(e.target.files[0]);
+      });
+
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-pass").value);
+        } catch (err) {
+          alert("Error de acceso: " + err.message);
+        }
+      });
+
+      $("logout-btn").addEventListener("click", () => signOut(auth));
+
+      $("cat-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentUser) return alert("Inicia sesión primero.");
+        await addDoc(collection(db, "categories"), {
+          name: $("cat-name").value.trim(),
+          description: $("cat-desc-input").value.trim(),
+          image: $("cat-image").value.trim(),
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        alert("Categoría creada.");
+      });
+
+      $("prod-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentUser) return alert("Inicia sesión primero.");
+        await addDoc(collection(db, "products"), {
+          categoryId: $("prod-category").value,
+          name: $("prod-name").value.trim(),
+          price: $("prod-price").value.trim(),
+          description: $("prod-desc").value.trim(),
+          image: $("prod-image").value.trim(),
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        alert("Producto guardado.");
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        $("login-box").classList.toggle("hidden", !!user);
+        $("admin-panel").classList.toggle("hidden", !user);
+      });
+
+      onSnapshot(query(collection(db, "categories"), orderBy("createdAt", "desc")), (snap) => {
+        categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderCategories();
+        if (activeCategoryId) renderCategoryPage();
+      });
+
+      onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+        products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAdminProducts();
+        if (activeCategoryId) renderCategoryPage();
+      });
+    });
+  </script>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-crimson-600 selection:text-white">
-
-    <!-- Contenedor de notificaciones Toast (sin alert/confirm) -->
-    <div id="toast-container"></div>
-
-    <!-- ==================== HEADER SUPERIOR FIJO ==================== -->
-    <header class="sticky top-0 z-50 bg-cad-950/80 backdrop-blur-xl border-b border-white/10">
-        <!-- Barra de navegación principal limpia -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                
-                <!-- Marca JG Ingeniería -->
-                <button type="button" onclick="navigateTo('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
-                    <div class="w-10 h-10 bg-cad-900 border border-white/10 flex items-center justify-center overflow-hidden rounded-xl shrink-0">
-                        <img src="logo.jpeg" alt="Logo JG Ingeniería" class="w-full h-full object-cover"
-                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
-                        <!-- Fallback SVG geométrico JG -->
-                        <svg class="hidden w-6 h-6" viewBox="0 0 36 36" fill="none">
-                            <rect x="2.5" y="2.5" width="31" height="31" rx="6" stroke="#dc2626" stroke-width="1.8"/>
-                            <path d="M13 10.5V21C13 22.8 11.6 24.2 9.8 24.2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
-                            <path d="M25.5 12.5H19V23.5H25.5V18H21.8" stroke="#fafafa" stroke-width="2.4" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="leading-none">
-                        <span class="font-display font-bold text-lg tracking-tight text-bone block group-hover:text-crimson-400 transition-colors">JG Ingeniería</span>
-                        <span class="text-[11px] text-silver block mt-0.5">Cuenca, Ecuador</span>
-                    </div>
-                </button>
-
-                <!-- Pestañas Escritorio -->
-                <nav class="hidden md:flex items-center gap-1 p-1 bg-white/5 border border-white/10 rounded-full text-xs font-medium">
-                    <button type="button" data-route="inicio" onclick="navigateTo('inicio')" class="nav-tab active text-silver hover:text-bone transition-colors">Inicio</button>
-                    <button type="button" data-route="3d" onclick="navigateTo('3d')" class="nav-tab text-silver hover:text-bone transition-colors">Impresión 3D</button>
-                    <button type="button" data-route="automatizacion" onclick="navigateTo('automatizacion')" class="nav-tab text-silver hover:text-bone transition-colors">Automatización</button>
-                    <button type="button" data-route="tienda" onclick="navigateTo('tienda')" class="nav-tab text-silver hover:text-bone transition-colors">Tienda</button>
-                    <button type="button" data-route="contacto" onclick="navigateTo('contacto')" class="nav-tab text-silver hover:text-bone transition-colors">Contacto</button>
-                </nav>
-
-                <!-- Botón WA / Toggle móvil -->
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="openWhatsApp('Hola Fernando, vengo de la página web de JG Ingeniería y deseo hacer una consulta.')" class="hidden lg:inline-flex items-center gap-2 btn-crimson px-5 py-2 text-xs">
-                        <span>Cotizar</span>
-                    </button>
-                    <button type="button" id="mobile-toggle" aria-label="Abrir menú" class="md:hidden p-2 bg-white/5 border border-white/10 text-bone hover:bg-white/10 rounded-xl">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Menú móvil -->
-        <div id="mobile-nav" class="hidden md:hidden bg-cad-900/95 backdrop-blur-xl border-t border-white/10 px-4 py-3 space-y-1 text-sm font-medium">
-            <button type="button" onclick="navigateTo('inicio')" class="block w-full text-left px-4 py-2.5 text-bone hover:bg-white/10 rounded-xl">Inicio</button>
-            <button type="button" onclick="navigateTo('3d')" class="block w-full text-left px-4 py-2.5 text-bone hover:bg-white/10 rounded-xl">Impresión 3D</button>
-            <button type="button" onclick="navigateTo('automatizacion')" class="block w-full text-left px-4 py-2.5 text-bone hover:bg-white/10 rounded-xl">Automatización</button>
-            <button type="button" onclick="navigateTo('tienda')" class="block w-full text-left px-4 py-2.5 text-bone hover:bg-white/10 rounded-xl">Tienda</button>
-            <button type="button" onclick="navigateTo('contacto')" class="block w-full text-left px-4 py-2.5 text-bone hover:bg-white/10 rounded-xl">Contacto</button>
-        </div>
-    </header>
-
-    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 1: INICIO (/inicio) - BENTO GRID MINIMALISTA                    -->
-        <!-- ===================================================================== -->
-        <section id="view-inicio" class="page-view active space-y-6">
-            
-            <!-- Hero Bento Principal -->
-            <div class="blueprint-card p-8 sm:p-12 lg:p-14 overflow-hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                    <div class="lg:col-span-7 space-y-6">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/5 border border-white/10 text-xs text-silver rounded-full">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Ing. Fernando Guerrero · Cuenca, Ecuador</span>
-                        </div>
-
-                        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-bone leading-[1.05]">
-                            Ingeniería, Impresión 3D y Tecnología <span class="text-crimson-400">a otro nivel.</span>
-                        </h1>
-
-                        <p class="text-silver text-base sm:text-lg max-w-xl leading-relaxed">
-                            Automatización para talleres e industria, impresión 3D personalizada (llaveros, Funkos, cascos) y accesorios tecnológicos con garantía directa.
-                        </p>
-
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <button type="button" onclick="navigateTo('3d')" class="btn-crimson px-7 py-3.5 text-sm">
-                                Ver Impresión 3D
-                            </button>
-                            <button type="button" onclick="navigateTo('tienda')" class="btn-steel px-7 py-3.5 text-sm">
-                                Ir a la Tienda
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Logo protagonista limpio -->
-                    <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                        <div class="w-full max-w-sm rounded-3xl overflow-hidden border border-white/10 logo-glow bg-cad-900">
-                            <img src="logo.jpeg" alt="Logo Oficial JG Ingeniería" class="w-full aspect-square object-cover"
-                                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full aspect-square bg-cad-900 flex flex-col items-center justify-center p-6 text-center">
-                                <svg class="w-24 h-24 mb-3" viewBox="0 0 36 36" fill="none">
-                                    <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="#dc2626" stroke-width="1.5"/>
-                                    <path d="M13 10.5V21C13 22.8 11.6 24.2 9.8 24.2" stroke="#fb923c" stroke-width="2.3" stroke-linecap="round"/>
-                                    <path d="M25.5 12.5H19V23.5H25.5V18H21.8" stroke="#fafafa" stroke-width="2.3" stroke-linecap="round"/>
-                                </svg>
-                                <span class="font-display font-bold text-2xl text-bone">JG Ingeniería</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bento Grid Asimétrico de Módulos -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <!-- Impresión 3D (Bloque grande) -->
-                <button type="button" onclick="navigateTo('3d')" class="md:col-span-7 blueprint-card p-8 text-left flex flex-col justify-between group min-h-[240px]">
-                    <div class="space-y-2">
-                        <span class="text-xs font-semibold text-crimson-400">Impresión 3D</span>
-                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-bone group-hover:text-crimson-400 transition-colors">
-                            Llaveros, Prototipos, Funkos &amp; Cascos
-                        </h2>
-                        <p class="text-silver text-sm max-w-lg leading-relaxed">
-                            Materializamos tus ideas o archivos 3D con acabados limpios y entrega en Cuenca o envíos a todo el país.
-                        </p>
-                    </div>
-                    <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-bone group-hover:translate-x-1 transition-transform">
-                        Explorar catálogo 3D <span>→</span>
-                    </div>
-                </button>
-
-                <!-- Tienda (Bloque mediano) -->
-                <button type="button" onclick="navigateTo('tienda')" class="md:col-span-5 blueprint-card p-8 text-left flex flex-col justify-between group min-h-[240px]">
-                    <div class="space-y-2">
-                        <span class="text-xs font-semibold text-copper-400">Tienda &amp; Accesorios</span>
-                        <h2 class="font-display text-3xl font-bold text-bone group-hover:text-copper-400 transition-colors">
-                            Equipamiento &amp; Celulares
-                        </h2>
-                        <p class="text-silver text-sm leading-relaxed">
-                            Cargadores rápidos, cables, audífonos y módulos electrónicos verificados.
-                        </p>
-                    </div>
-                    <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-bone group-hover:translate-x-1 transition-transform">
-                        Ir a la tienda <span>→</span>
-                    </div>
-                </button>
-
-                <!-- Automatización (Bloque mediano) -->
-                <button type="button" onclick="navigateTo('automatizacion')" class="md:col-span-5 blueprint-card p-8 text-left flex flex-col justify-between group min-h-[220px]">
-                    <div class="space-y-2">
-                        <span class="text-xs font-semibold text-emerald-400">Automatización</span>
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone group-hover:text-emerald-400 transition-colors">
-                            Tableros, PLC &amp; PCB
-                        </h2>
-                        <p class="text-silver text-sm leading-relaxed">
-                            Soluciones industriales, diseño electrónico y mantenimiento especializado.
-                        </p>
-                    </div>
-                    <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-bone group-hover:translate-x-1 transition-transform">
-                        Ver proyectos <span>→</span>
-                    </div>
-                </button>
-
-                <!-- Métricas Bento (Bloque grande) -->
-                <div class="md:col-span-7 grid grid-cols-2 gap-4">
-                    <div class="blueprint-card p-6 flex flex-col justify-center">
-                        <div class="font-display text-4xl font-extrabold text-bone">+50</div>
-                        <div class="text-xs text-silver mt-1">Proyectos &amp; piezas entregadas</div>
-                    </div>
-                    <div class="blueprint-card p-6 flex flex-col justify-center">
-                        <div class="font-display text-4xl font-extrabold text-crimson-400">100%</div>
-                        <div class="text-xs text-silver mt-1">Garantía técnica real</div>
-                    </div>
-                    <div class="blueprint-card p-6 flex flex-col justify-center">
-                        <div class="font-display text-2xl sm:text-3xl font-extrabold text-bone">Cuenca</div>
-                        <div class="text-xs text-silver mt-1">Atención directa y soporte</div>
-                    </div>
-                    <div class="blueprint-card p-6 flex flex-col justify-center">
-                        <div class="font-display text-2xl sm:text-3xl font-extrabold text-copper-400">Ecuador</div>
-                        <div class="text-xs text-silver mt-1">Envíos Servientrega / Tramaco</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bloque Sobre el Ingeniero -->
-            <div class="blueprint-card p-7 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div class="flex items-center gap-5">
-                    <div class="w-16 h-16 bg-crimson-600/20 border border-crimson-500/30 flex items-center justify-center font-display text-2xl font-extrabold text-crimson-400 rounded-2xl shrink-0">
-                        FG
-                    </div>
-                    <div>
-                        <div class="text-xs font-medium text-copper-400 mb-0.5">Fundador · Ing. Electrónico</div>
-                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-bone">Fernando Guerrero</h3>
-                        <p class="text-silver text-sm mt-1 max-w-xl">
-                            Soluciones técnicas precisas, duraderas y honestas tanto para proyectos industriales como para clientes finales en Cuenca.
-                        </p>
-                    </div>
-                </div>
-                <button type="button" onclick="navigateTo('contacto')" class="btn-steel px-6 py-3 text-sm shrink-0">
-                    Contactar
-                </button>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 2: IMPRESIÓN 3D (/3d)                                           -->
-        <!-- ===================================================================== -->
-        <section id="view-3d" class="page-view space-y-8">
-            
-            <div class="blueprint-card p-7 sm:p-9 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-crimson-600/15 border border-crimson-500/25 rounded-full text-xs font-medium text-crimson-400 mb-3">Impresión 3D</div>
-                    <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-bone tracking-tight">
-                        Catálogo de <span class="text-crimson-400">Impresión 3D</span>
-                    </h1>
-                    <p class="text-silver text-sm sm:text-base mt-2 max-w-2xl">
-                        Llaveros personalizados, prototipos funcionales, figuras tipo Funko, cascos a escala y piezas a pedido fabricadas en Cuenca, Ecuador.
-                    </p>
-                </div>
-
-                <!-- Filtros Interactivos 3D -->
-                <div class="flex flex-wrap gap-2 text-xs font-medium" id="filter-3d-bar">
-                    <button type="button" data-filter3d="todos" class="filter3d-btn px-4 py-2 bg-crimson-600 text-bone font-semibold border border-crimson-500 rounded-full transition-all">
-                        Todos
-                    </button>
-                    <button type="button" data-filter3d="Llaveros" class="filter3d-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Llaveros
-                    </button>
-                    <button type="button" data-filter3d="Prototipos" class="filter3d-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Prototipos
-                    </button>
-                    <button type="button" data-filter3d="Figuras &amp; Funkos" class="filter3d-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Figuras &amp; Funkos
-                    </button>
-                    <button type="button" data-filter3d="Cascos &amp; Cosplay" class="filter3d-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Cascos &amp; Cosplay
-                    </button>
-                </div>
-            </div>
-
-            <!-- Cómo pedir tu pieza 3D en 3 pasos -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="blueprint-card p-6 flex items-start gap-4">
-                    <div class="w-11 h-11 bg-crimson-600/15 border border-crimson-500/30 text-crimson-400 font-display font-bold text-sm flex items-center justify-center shrink-0 rounded-2xl">01</div>
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-bone">Envías tu idea o foto</h3>
-                        <p class="text-silver text-xs mt-1 leading-relaxed">Compártenos una imagen de referencia, medida o archivo 3D por WhatsApp.</p>
-                    </div>
-                </div>
-                <div class="blueprint-card p-6 flex items-start gap-4">
-                    <div class="w-11 h-11 bg-copper-500/15 border border-copper-400/30 text-copper-400 font-display font-bold text-sm flex items-center justify-center shrink-0 rounded-2xl">02</div>
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-bone">Te cotizamos rápido</h3>
-                        <p class="text-silver text-xs mt-1 leading-relaxed">Te confirmamos el precio exacto, tamaño y tiempo estimado de entrega.</p>
-                    </div>
-                </div>
-                <div class="blueprint-card p-6 flex items-start gap-4">
-                    <div class="w-11 h-11 bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 font-display font-bold text-sm flex items-center justify-center shrink-0 rounded-2xl">03</div>
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-bone">Imprimimos y entregamos</h3>
-                        <p class="text-silver text-xs mt-1 leading-relaxed">Entrega personal en Cuenca o envío seguro a cualquier ciudad del Ecuador.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Grid Dinámico de Productos 3D -->
-            <div>
-                <div class="flex items-center justify-between mb-4 font-mono text-xs uppercase tracking-wider">
-                    <h2 class="text-bone font-bold flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 bg-crimson-600"></span>
-                        Productos Impresos en 3D
-                    </h2>
-                    <span class="text-silver" id="count-3d">0 productos</span>
-                </div>
-                <div id="grid-3d" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-            </div>
-
-            <!-- Banner Compacto para Diseños Personalizados -->
-            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-                <div>
-                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-1">[DISEÑO A PEDIDO // /3d]</div>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase">¿Tienes una idea o diseño propio?</h2>
-                    <p class="text-silver text-sm mt-1">
-                        Envíanos tu foto, referencia o archivo 3D y te cotizamos tu llavero, figura, prototipo o casco a medida.
-                    </p>
-                </div>
-                <button type="button" onclick="openWhatsApp('Hola Fernando, tengo un diseño personalizado de Impresión 3D para cotizar con JG Ingeniería.')" class="btn-crimson px-6 py-3 text-xs shrink-0">
-                    Cotizar Diseño Personalizado
-                </button>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 3: AUTOMATIZACIÓN (/automatizacion)                             -->
-        <!-- ===================================================================== -->
-        <section id="view-automatizacion" class="page-view space-y-10">
-            
-            <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <div class="font-mono text-xs text-crimson-400 mb-2">[MÓDULOS: MOD-01 &amp; MOD-02 // /automatizacion]</div>
-                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
-                        Automatización &amp; <span class="text-crimson-400">Electrónica</span>
-                    </h1>
-                    <p class="text-silver text-sm sm:text-base mt-3 max-w-2xl">
-                        Tableros de control, PLC, sensores, mantenimiento preventivo/correctivo y diseño electrónico a medida para industria y proyectos.
-                    </p>
-                </div>
-                <button type="button" onclick="openWhatsApp('Hola Fernando, deseo cotizar un proyecto de automatización industrial o electrónica con JG Ingeniería.')" class="btn-crimson px-5 py-3 text-xs shrink-0">
-                    Cotizar Proyecto Industrial
-                </button>
-            </div>
-
-            <!-- Bloques de Capacidades -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="blueprint-card p-5">
-                    <div class="font-mono text-[11px] text-crimson-400 font-bold mb-2">[SYS-01]</div>
-                    <h3 class="font-display text-xl font-bold text-bone uppercase">Tableros de Control</h3>
-                    <p class="text-silver text-xs mt-2">Armado, cableado estructurado, etiquetado técnico y puesta en marcha.</p>
-                </div>
-                <div class="blueprint-card p-5">
-                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-2">[SYS-02]</div>
-                    <h3 class="font-display text-xl font-bold text-bone uppercase">PLC &amp; Sensores</h3>
-                    <p class="text-silver text-xs mt-2">Programación lógica, control de motores, variadores e instrumentación.</p>
-                </div>
-                <div class="blueprint-card p-5">
-                    <div class="font-mono text-[11px] text-crimson-400 font-bold mb-2">[SYS-03]</div>
-                    <h3 class="font-display text-xl font-bold text-bone uppercase">Diseño Electrónico</h3>
-                    <p class="text-silver text-xs mt-2">Desarrollo de PCB a medida, microcontroladores y prototipos funcionales.</p>
-                </div>
-                <div class="blueprint-card p-5">
-                    <div class="font-mono text-[11px] text-copper-400 font-bold mb-2">[SYS-04]</div>
-                    <h3 class="font-display text-xl font-bold text-bone uppercase">Mantenimiento</h3>
-                    <p class="text-silver text-xs mt-2">Diagnóstico y reparación de tarjetas electrónicas y fuentes industriales.</p>
-                </div>
-            </div>
-
-            <!-- Fichas Técnicas de Casos / Proyectos -->
-            <div>
-                <div class="flex items-center justify-between mb-4 font-mono text-xs uppercase tracking-wider">
-                    <h2 class="text-bone font-bold flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 bg-crimson-600"></span>
-                        Casos Realizados (Fichas Técnicas)
-                    </h2>
-                    <span class="text-silver" id="count-auto">0 registros</span>
-                </div>
-                <div id="grid-auto" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 4: TIENDA (/tienda)                                             -->
-        <!-- ===================================================================== -->
-        <section id="view-tienda" class="page-view space-y-8">
-            
-            <div class="blueprint-card p-7 sm:p-9 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-copper-500/15 border border-copper-400/25 rounded-full text-xs font-medium text-copper-400 mb-3">Tienda &amp; Accesorios</div>
-                    <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-bone tracking-tight">
-                        Tienda &amp; <span class="text-crimson-400">Equipamiento</span>
-                    </h1>
-                    <p class="text-silver text-sm mt-2">
-                        Productos electrónicos y accesorios para celular seleccionados y verificados con garantía técnica.
-                    </p>
-                </div>
-
-                <!-- Filtros Interactivos -->
-                <div class="flex flex-wrap gap-2 text-xs font-medium" id="sku-filters">
-                    <button type="button" data-filter="todos" class="sku-filter-btn px-4 py-2 bg-crimson-600 text-bone font-semibold border border-crimson-500 rounded-full transition-all">
-                        Todos
-                    </button>
-                    <button type="button" data-filter="electronicos" class="sku-filter-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Electrónicos
-                    </button>
-                    <button type="button" data-filter="accesorios" class="sku-filter-btn px-4 py-2 bg-white/5 text-silver border border-white/10 hover:border-crimson-500/50 rounded-full transition-all">
-                        Accesorios Celular
-                    </button>
-                </div>
-            </div>
-
-            <!-- Buscador + Banda de Garantía y Envíos -->
-            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                <div class="relative flex-1 max-w-md">
-                    <input type="text" id="tienda-search" placeholder="Buscar por nombre o código SKU (ej. cargador, SKU-101)..."
-                           class="cad-input w-full pl-10 pr-4 py-3 text-xs rounded-full">
-                    <svg class="w-4 h-4 text-silver absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-                    </svg>
-                </div>
-                <div class="px-5 py-3 bg-white/5 border border-white/10 rounded-full text-xs text-silver flex flex-wrap items-center gap-3">
-                    <span class="text-emerald-400">● Entregas en Cuenca</span>
-                    <span>•</span>
-                    <span class="text-copper-400">Envíos Servientrega / Tramaco</span>
-                    <span>•</span>
-                    <span class="text-bone">Garantía directa</span>
-                </div>
-            </div>
-
-            <!-- Grid de Productos -->
-            <div id="grid-tienda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 5: CONTACTO (/contacto)                                         -->
-        <!-- ===================================================================== -->
-        <section id="view-contacto" class="page-view space-y-8">
-            
-            <div class="blueprint-card p-6 sm:p-8">
-                <div class="font-mono text-xs text-crimson-400 mb-2">[COMUNICACIONES // /contacto]</div>
-                <h1 class="font-display text-3xl sm:text-5xl font-bold text-bone uppercase">
-                    Contacto &amp; <span class="text-crimson-400">Soporte</span>
-                </h1>
-                <p class="text-silver text-sm mt-2">
-                    Atención directa en Cuenca, Ecuador. Escríbenos para cotizaciones, asesoría técnica o compras.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Canales Directos -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="blueprint-card p-6">
-                        <div class="font-mono text-[11px] text-emerald-400 mb-1">CANAL PRINCIPAL</div>
-                        <h3 class="font-display text-2xl font-bold text-bone uppercase">WhatsApp Directo</h3>
-                        <p class="font-mono text-sm text-bone mt-1">+593 99 856 3653</p>
-                        <button type="button" onclick="openWhatsApp('Hola Fernando, te escribo desde /contacto de la web de JG Ingeniería.')" class="mt-4 btn-crimson px-4 py-2.5 text-xs w-full">
-                            Abrir Chat WhatsApp
-                        </button>
-                    </div>
-
-                    <div class="blueprint-card p-6 space-y-3 font-mono text-xs">
-                        <div class="text-crimson-400 font-bold uppercase">Redes Sociales Oficiales</div>
-                        <button type="button" onclick="openInstagram()" class="w-full btn-steel px-4 py-3 text-left flex justify-between items-center">
-                            <span>Instagram: @jg_ingenieria593</span><span>↗</span>
-                        </button>
-                        <button type="button" onclick="openTikTok()" class="w-full btn-steel px-4 py-3 text-left flex justify-between items-center">
-                            <span>TikTok: @jg_ingenieria</span><span>↗</span>
-                        </button>
-                    </div>
-
-                    <div class="blueprint-card p-6 font-mono text-xs space-y-1.5">
-                        <div class="text-copper-400 font-bold uppercase">Ubicación &amp; Horarios</div>
-                        <div class="text-bone text-sm font-sans">Cuenca, Azuay — Ecuador</div>
-                        <div class="text-silver">COORD: -2.9001° S, -79.0059° W</div>
-                        <div class="pt-2 mt-2 border-t border-cad-800 text-silver">
-                            <span class="text-emerald-400">HORARIO:</span> Lunes a Sábado · 08:30 – 19:00
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Formulario Técnico -->
-                <div class="lg:col-span-7 blueprint-card p-6 sm:p-8">
-                    <div class="font-mono text-xs text-crimson-400 mb-2">[FORMULARIO DE CONSULTA RÁPIDA]</div>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase mb-5">Enviar Requerimiento</h2>
-                    <form id="form-contact" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Nombre</label>
-                                <input type="text" id="contact-name" required placeholder="Tu nombre" class="cad-input w-full px-3.5 py-2.5 text-sm">
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Área de Interés</label>
-                                <select id="contact-type" class="cad-input w-full px-3.5 py-2.5 text-sm">
-                                    <option value="Impresión 3D">Impresión 3D</option>
-                                    <option value="Automatización Industrial">Automatización Industrial</option>
-                                    <option value="Proyecto Electrónico">Proyecto Electrónico / PCB</option>
-                                    <option value="Tienda / Accesorios">Tienda / Accesorios</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Mensaje Técnico</label>
-                            <textarea id="contact-msg" rows="4" required placeholder="Cuéntanos qué necesitas..." class="cad-input w-full px-3.5 py-2.5 text-sm resize-none"></textarea>
-                        </div>
-                        <button type="submit" class="btn-crimson px-6 py-3.5 text-xs sm:text-sm w-full">
-                            Enviar Consulta por WhatsApp
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Preguntas Frecuentes (FAQ) -->
-            <div class="blueprint-card p-6 sm:p-8 space-y-4">
-                <div class="border-b border-cad-800 pb-3">
-                    <div class="font-mono text-xs text-crimson-400 mb-1">[SOPORTE // FAQ]</div>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase">Preguntas Frecuentes</h2>
-                </div>
-                <div class="space-y-3">
-                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
-                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
-                            <span>¿Hacen envíos fuera de Cuenca?</span>
-                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
-                        </summary>
-                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
-                            Sí. En Cuenca realizamos entregas personales y envíos a todo el Ecuador mediante Servientrega o Tramaco con número de guía.
-                        </div>
-                    </details>
-                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
-                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
-                            <span>¿Cómo envío mi idea si no tengo el archivo 3D?</span>
-                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
-                        </summary>
-                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
-                            No necesitas tener el archivo listo. Puedes enviarnos una foto de referencia, un logo o las medidas aproximadas por WhatsApp y te ayudamos a prepararlo y cotizarlo.
-                        </div>
-                    </details>
-                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
-                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
-                            <span>¿Qué métodos de pago aceptan?</span>
-                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
-                        </summary>
-                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
-                            Aceptamos transferencias bancarias (Banco Pichincha, Banco Guayaquil y cooperativas) y pago en efectivo en entregas locales en Cuenca.
-                        </div>
-                    </details>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- VISTA 6: PANEL DE ADMINISTRADOR PRIVADO (/admin)                      -->
-        <!-- ===================================================================== -->
-        <section id="view-admin" class="page-view space-y-8">
-            
-            <!-- Sub-vista: Login de Administrador -->
-            <div id="admin-login-box" class="max-w-md mx-auto blueprint-card p-6 sm:p-8 mt-6">
-                <div class="text-center mb-6">
-                    <div class="inline-flex items-center justify-center w-12 h-12 bg-cad-950 border border-crimson-700 text-crimson-400 font-mono font-bold text-lg mb-3 rounded-[2px]">
-                        ADM
-                    </div>
-                    <h1 class="font-display text-3xl font-bold text-bone uppercase">Acceso Administrador</h1>
-                    <p class="font-mono text-xs text-silver mt-1">Panel privado de JG Ingeniería</p>
-                </div>
-
-                <form id="admin-login-form" class="space-y-4">
-                    <div>
-                        <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Correo Electrónico</label>
-                        <input type="email" id="admin-email" required placeholder="admin@jgingenieria.com" class="cad-input w-full px-3.5 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block font-mono text-[11px] text-silver mb-1.5 uppercase">Contraseña</label>
-                        <input type="password" id="admin-password" required placeholder="••••••••" class="cad-input w-full px-3.5 py-2.5 text-sm">
-                    </div>
-                    <button type="submit" class="btn-crimson w-full py-3 text-xs">
-                        Iniciar Sesión
-                    </button>
-                </form>
-
-                <div class="mt-6 pt-4 border-t border-cad-800 text-center">
-                    <button type="button" onclick="navigateTo('inicio')" class="font-mono text-xs text-silver hover:text-bone">
-                        ← Volver al sitio público
-                    </button>
-                </div>
-            </div>
-
-            <!-- Sub-vista: Dashboard Privado Autenticado -->
-            <div id="admin-dashboard" class="hidden space-y-8">
-                <div class="blueprint-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <div class="font-mono text-xs text-emerald-400 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            SESIÓN DE ADMINISTRADOR ACTIVA
-                        </div>
-                        <h1 class="font-display text-3xl font-bold text-bone uppercase mt-1">Dashboard JG Ingeniería</h1>
-                        <p id="admin-user-label" class="font-mono text-[11px] text-silver mt-0.5"></p>
-                    </div>
-                    <button type="button" id="admin-logout-btn" class="btn-steel px-5 py-2.5 text-xs shrink-0">
-                        Cerrar Sesión
-                    </button>
-                </div>
-
-                <!-- Formularios de Creación -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    
-                    <!-- 1. Agregar Producto a Tienda -->
-                    <div class="blueprint-card p-6 space-y-4">
-                        <div class="border-b border-cad-800 pb-3">
-                            <div class="font-mono text-[11px] text-crimson-400 font-bold">[NUEVO REGISTRO]</div>
-                            <h2 class="font-display text-2xl font-bold text-bone uppercase">Agregar Producto a Tienda</h2>
-                        </div>
-
-                        <form id="form-add-product" class="space-y-3.5">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">SKU</label>
-                                    <input type="text" id="prod-sku" required placeholder="SKU-301" class="cad-input w-full px-3 py-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Precio ($)</label>
-                                    <input type="text" id="prod-price" required placeholder="$15.00" class="cad-input w-full px-3 py-2 text-xs">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Nombre del Producto</label>
-                                <input type="text" id="prod-name" required placeholder="Ej. Cargador GaN 65W" class="cad-input w-full px-3 py-2 text-xs">
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Categoría</label>
-                                    <select id="prod-category" class="cad-input w-full px-3 py-2 text-xs">
-                                        <option value="accesorios">Accesorios Celular</option>
-                                        <option value="electronicos">Electrónicos</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Estado</label>
-                                    <select id="prod-status" class="cad-input w-full px-3 py-2 text-xs">
-                                        <option value="EN STOCK">EN STOCK</option>
-                                        <option value="BAJO PEDIDO">BAJO PEDIDO</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Imagen (Opcional)</label>
-                                <input type="text" id="prod-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
-                                <div class="flex gap-2 mt-2">
-                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                                        <span>📷 Tomar foto</span>
-                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview')">
-                                    </label>
-                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                                        <span>🖼️ Galería</span>
-                                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview')">
-                                    </label>
-                                </div>
-                                <img id="prod-img-preview" src="" alt="" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-cad-700">
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
-                                <textarea id="prod-desc" rows="2" required placeholder="Características principales..." class="cad-input w-full px-3 py-2 text-xs resize-none"></textarea>
-                            </div>
-                            <button type="submit" class="btn-crimson w-full py-2.5 text-xs">
-                                + Publicar Producto
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- 2. Agregar Proyecto 3D o Automatización -->
-                    <div class="blueprint-card p-6 space-y-4">
-                        <div class="border-b border-cad-800 pb-3">
-                            <div class="font-mono text-[11px] text-copper-400 font-bold">[NUEVO REGISTRO]</div>
-                            <h2 class="font-display text-2xl font-bold text-bone uppercase">Agregar Producto 3D / Automatización</h2>
-                        </div>
-
-                        <form id="form-add-project" class="space-y-3.5">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Sección</label>
-                                    <select id="proj-category" class="cad-input w-full px-3 py-2 text-xs">
-                                        <option value="3d">Impresión 3D (/3d)</option>
-                                        <option value="automatizacion">Automatización (/automatizacion)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Categoría 3D / Tecnología</label>
-                                    <select id="proj-tech" class="cad-input w-full px-3 py-2 text-xs">
-                                        <option value="Llaveros">Llaveros</option>
-                                        <option value="Prototipos">Prototipos</option>
-                                        <option value="Figuras &amp; Funkos">Figuras &amp; Funkos</option>
-                                        <option value="Cascos &amp; Cosplay">Cascos &amp; Cosplay</option>
-                                        <option value="PLC &amp; Control">PLC &amp; Control</option>
-                                        <option value="Diseño PCB">Diseño PCB</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-3">
-                                <div class="col-span-2">
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Nombre / Título</label>
-                                    <input type="text" id="proj-title" required placeholder="Ej. Llavero Personalizado" class="cad-input w-full px-3 py-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Precio</label>
-                                    <input type="text" id="proj-price" placeholder="A cotizar" class="cad-input w-full px-3 py-2 text-xs">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Foto (Opcional)</label>
-                                <input type="text" id="proj-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
-                                <div class="flex gap-2 mt-2">
-                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                                        <span>📷 Tomar foto</span>
-                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'proj-img-url', 'proj-img-preview')">
-                                    </label>
-                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                                        <span>🖼️ Galería</span>
-                                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'proj-img-url', 'proj-img-preview')">
-                                    </label>
-                                </div>
-                                <img id="proj-img-preview" src="" alt="" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-cad-700">
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
-                                <textarea id="proj-desc" rows="2" required placeholder="Describe el producto 3D o proyecto..." class="cad-input w-full px-3 py-2 text-xs resize-none"></textarea>
-                            </div>
-                            <button type="submit" class="btn-crimson w-full py-2.5 text-xs">
-                                + Publicar en 3D / Automatización
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Listado de Ítems Publicados para Gestión -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="blueprint-card overflow-hidden">
-                        <div class="px-5 py-3.5 bg-cad-900 border-b border-cad-700 font-mono text-xs text-bone font-bold uppercase flex justify-between">
-                            <span>Productos en Tienda</span>
-                            <span id="admin-count-prod" class="text-crimson-400">0</span>
-                        </div>
-                        <div id="admin-list-products" class="divide-y divide-cad-800 max-h-80 overflow-y-auto"></div>
-                    </div>
-
-                    <div class="blueprint-card overflow-hidden">
-                        <div class="px-5 py-3.5 bg-cad-900 border-b border-cad-700 font-mono text-xs text-bone font-bold uppercase flex justify-between">
-                            <span>Proyectos 3D &amp; Automatización</span>
-                            <span id="admin-count-proj" class="text-copper-400">0</span>
-                        </div>
-                        <div id="admin-list-projects" class="divide-y divide-cad-800 max-h-80 overflow-y-auto"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Modal para editar imagen desde el Panel Admin -->
-    <div id="edit-img-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="blueprint-card p-6 w-full max-w-md space-y-4">
-            <div class="border-b border-cad-800 pb-3">
-                <div class="font-mono text-[10px] text-copper-400 font-bold uppercase">EDITAR IMAGEN</div>
-                <h3 id="edit-img-title" class="font-display text-xl font-bold text-bone">Actualizar foto</h3>
-            </div>
-            <div class="h-40 bg-cad-950 border border-cad-700 rounded-lg overflow-hidden">
-                <img id="edit-img-preview" src="" alt="Vista previa" class="w-full h-full object-cover"
-                     onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=SIN+VISTA+PREVIA'">
-            </div>
-            <div>
-                <label class="block font-mono text-[10px] text-silver mb-1.5 uppercase">Nueva URL de Imagen</label>
-                <input type="text" id="edit-img-input" placeholder="https://..." class="cad-input w-full px-3.5 py-2.5 text-xs">
-                <div class="flex gap-2 mt-2">
-                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                        <span>📷 Tomar foto</span>
-                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'edit-img-input', 'edit-img-preview')">
-                    </label>
-                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
-                        <span>🖼️ Galería</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'edit-img-input', 'edit-img-preview')">
-                    </label>
-                </div>
-            </div>
-            <div class="flex gap-3 pt-1">
-                <button type="button" id="edit-img-cancel" class="btn-steel flex-1 py-2.5 text-xs">Cancelar</button>
-                <button type="button" id="edit-img-save" class="btn-crimson flex-1 py-2.5 text-xs">Guardar Imagen</button>
-            </div>
-        </div>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <header class="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <button onclick="navigateTo('home')" class="font-bold tracking-tight text-lg">
+        JG <span class="text-red-500">Ingeniería</span>
+      </button>
+      <nav class="flex items-center gap-3 text-sm">
+        <button onclick="navigateTo('home')" class="px-3 py-1.5 rounded-lg hover:bg-zinc-900">Inicio</button>
+        <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 font-medium">[ ADMIN ]</button>
+      </nav>
     </div>
+  </header>
 
-    <!-- ==================== FOOTER INFERIOR ==================== -->
-    <footer class="mt-12 bg-cad-950 border-t border-cad-700 font-mono text-[11px] text-silver">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-20 sm:pb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
-                <span>© <span id="year-now"></span> JG INGENIERÍA // CUENCA, ECUADOR</span>
-                <button type="button" onclick="navigateTo('admin')" class="ml-2 px-2.5 py-1 bg-cad-900 border border-cad-700 text-silver hover:border-crimson-500 hover:text-crimson-400 transition-colors font-bold tracking-wider rounded-[2px]">
-                    [ ADMIN ]
-                </button>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-5 sm:pr-36">
-                <span class="text-copper-400">WA: +593 99 856 3653</span>
-            </div>
-        </div>
-    </footer>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <section data-view="home" class="space-y-6">
+      <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-8">
+        <p class="text-xs uppercase tracking-widest text-red-400">Cuenca · Ecuador</p>
+        <h1 class="text-3xl md:text-5xl font-bold mt-2">Impresión 3D, Automatización y Tienda</h1>
+        <p class="text-zinc-400 mt-3 max-w-2xl">Explora las categorías creadas desde el panel administrativo y abre cada subpágina para ver los productos disponibles.</p>
+      </div>
+      <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
 
-    <!-- ==================== BOTÓN FLOTANTE WHATSAPP ==================== -->
-    <button type="button" onclick="openWhatsApp('Hola Fernando, te escribo desde la web de JG Ingeniería.')" aria-label="WhatsApp JG Ingeniería"
-            class="fixed bottom-5 right-5 z-50 px-5 py-3 bg-emerald-500 text-cad-950 hover:bg-emerald-400 font-sans text-xs font-bold rounded-full shadow-2xl shadow-emerald-500/30 flex items-center gap-2 transition-all hover:-translate-y-0.5">
-        <span class="w-2 h-2 rounded-full bg-cad-950 animate-pulse"></span>
-        <span>WhatsApp</span>
-    </button>
+    <section data-view="category" class="hidden space-y-6">
+      <button onclick="navigateTo('home')" class="text-sm text-zinc-400 hover:text-white">← Volver a categorías</button>
+      <div>
+        <h2 id="cat-title" class="text-3xl font-bold"></h2>
+        <p id="cat-desc" class="text-zinc-400 mt-1"></p>
+      </div>
+      <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
 
-    <!-- ==================== LÓGICA FIREBASE + APP ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <section data-view="admin" class="hidden max-w-4xl mx-auto space-y-6">
+      <div id="login-box" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 max-w-md mx-auto">
+        <h2 class="text-xl font-bold mb-4">Acceso Administrador</h2>
+        <form id="login-form" class="space-y-3">
+          <input id="login-email" type="email" required placeholder="Correo" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
+          <input id="login-pass" type="password" required placeholder="Contraseña" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2" />
+          <button class="w-full rounded-xl bg-red-600 hover:bg-red-500 py-2.5 font-medium">Entrar</button>
+        </form>
+      </div>
 
-        const WHATSAPP_NUMBER = '593998563653';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'jg-ingenieria-default';
-
-        // Estado en memoria
-        let auth = null;
-        let db = null;
-        let currentUser = null;
-        let isAdminLoggedIn = false;
-        let productsList = [];
-        let projectsList = [];
-        let currentFilter = 'todos';
-        let currentSearchQuery = '';
-        let current3DFilter = 'todos';
-        let editingTarget = null; // { col: 'productos'|'proyectos', id: string }
-
-        // Diccionario de imágenes referenciales por categoría
-        const CATEGORY_IMAGES = {
-            'Llaveros': 'https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=600&q=80',
-            'Prototipos': 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=600&q=80',
-            'Figuras & Funkos': 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=80',
-            'Cascos & Cosplay': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80',
-            'PLC & Control': 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
-            'Diseño PCB': 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=600&q=80',
-            'accesorios': 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
-            'electronicos': 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
-        };
-
-        const DEFAULT_PRODUCTS = [
-            { id: 'def-p1', sku: 'SKU-101', name: 'Cargador Carga Rápida 33W', category: 'accesorios', price: '$14.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80', desc: 'Adaptador con protección contra sobrevoltaje y carga segura para smartphones.' },
-            { id: 'def-p2', sku: 'SKU-102', name: 'Cable USB-C Trenzado 2m', category: 'accesorios', price: '$7.50', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1591290619762-c588f7e8e86f?auto=format&fit=crop&w=600&q=80', desc: 'Alta durabilidad para carga rápida y transferencia de datos estable.' },
-            { id: 'def-p3', sku: 'SKU-103', name: 'Funda Antigolpes + Mica 9H', category: 'accesorios', price: '$10.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=600&q=80', desc: 'Protección integral para múltiples modelos de celular.' },
-            { id: 'def-p4', sku: 'SKU-201', name: 'Audífonos Inalámbricos TWS', category: 'electronicos', price: '$22.00', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80', desc: 'Audio nítido, baja latencia y estuche de carga compacto.' },
-            { id: 'def-p5', sku: 'SKU-202', name: 'Módulo Relé 4 Canales 5V', category: 'electronicos', price: '$6.50', status: 'EN STOCK', image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80', desc: 'Ideal para automatización, domótica y proyectos con microcontroladores.' },
-            { id: 'def-p6', sku: 'SKU-203', name: 'Multímetro Digital Compacto', category: 'electronicos', price: '$18.00', status: 'BAJO PEDIDO', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80', desc: 'Herramienta precisa para diagnóstico electrónico y mediciones diarias.' }
-        ];
-
-        const DEFAULT_PROJECTS = [
-            { id: 'def-j1', category: '3d', tech: 'Llaveros', price: 'A cotizar', title: 'Llaveros Personalizados', image: 'https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=600&q=80', desc: 'Logos, nombres, placas y diseños a pedido con acabados nítidos y resistentes.' },
-            { id: 'def-j2', category: '3d', tech: 'Prototipos', price: 'A cotizar', title: 'Prototipos Funcionales & Piezas a Medida', image: 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=600&q=80', desc: 'Soportes, carcasas electrónicas, adaptadores y repuestos fabricados según tus medidas.' },
-            { id: 'def-j3', category: '3d', tech: 'Figuras & Funkos', price: 'A cotizar', title: 'Figuras & Funkos Personalizados', image: 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=80', desc: 'Coleccionables, regalos especiales y miniaturas detalladas para exhibición.' },
-            { id: 'def-j6', category: '3d', tech: 'Cascos & Cosplay', price: 'A cotizar', title: 'Cascos & Réplicas Cosplay', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80', desc: 'Tamaño real, listos para exhibición, personalización de pintura o uso.' },
-            { id: 'def-j4', category: 'automatizacion', tech: 'PLC + Variador + Tablero', price: 'Proyecto', title: 'Tablero de Control para Motores', image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80', desc: 'Necesidad: Arranque seguro y control de velocidad. Solución: Armado de tablero con protecciones térmicas y lógica programable.' },
-            { id: 'def-j5', category: 'automatizacion', tech: 'Diseño PCB + Microcontrolador', price: 'Proyecto', title: 'Tarjeta Electrónica de Monitoreo', image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=600&q=80', desc: 'Necesidad: Lectura continua de variables. Solución: PCB diseñada a medida con sensores industriales y alertas.' }
-        ];
-
-        // Utilidad Toast
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = type === 'error'
-                ? 'border-crimson-500 text-crimson-400 bg-cad-950'
-                : 'border-emerald-500 text-emerald-400 bg-cad-950';
-            toast.className = `px-4 py-3 border ${colors} font-mono text-xs rounded-[2px] shadow-xl`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
-        }
-
-        // Compresión y carga de foto desde cámara o galería
-        window.handleImageUpload = function(inputEl, targetInputId, previewImgId) {
-            const file = inputEl.files && inputEl.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxSize = 900;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > height && width > maxSize) {
-                        height = Math.round((height * maxSize) / width);
-                        width = maxSize;
-                    } else if (height > maxSize) {
-                        width = Math.round((width * maxSize) / height);
-                        height = maxSize;
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                    const targetInput = document.getElementById(targetInputId);
-                    if (targetInput) targetInput.value = compressedDataUrl;
-                    const previewImg = document.getElementById(previewImgId);
-                    if (previewImg) {
-                        previewImg.src = compressedDataUrl;
-                        previewImg.classList.remove('hidden');
-                    }
-                    showToast('Foto lista y optimizada para guardar.');
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-            inputEl.value = '';
-        };
-
-        // Enlaces externos (WhatsApp construido dinámicamente en JS)
-        window.openWhatsApp = function(msg) {
-            const proto = 'https://';
-            const host = 'wa' + '.me/';
-            const url = proto + host + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg || 'Hola Fernando, vengo de JG Ingeniería.');
-            window.open(url, '_blank', 'noopener,noreferrer');
-        };
-        window.openInstagram = function() {
-            window.open('https://www.instagram.com/jg_ingenieria593?dmpr=MXR3amNldmVrZWZ2YQ==', '_blank', 'noopener,noreferrer');
-        };
-        window.openTikTok = function() {
-            window.open('https://www.tiktok.com/@jg_ingenieria', '_blank', 'noopener,noreferrer');
-        };
-
-        // Navegación entre vistas (SPA)
-        window.navigateTo = function(route) {
-            const targetView = document.getElementById('view-' + route);
-            if (!targetView) return;
-
-            document.querySelectorAll('.page-view').forEach(section => {
-                section.classList.remove('active');
-            });
-            targetView.classList.add('active');
-
-            document.querySelectorAll('.nav-tab').forEach(tab => {
-                if (tab.dataset.route === route) {
-                    tab.classList.add('active');
-                } else {
-                    tab.classList.remove('active');
-                }
-            });
-
-            const mobileNav = document.getElementById('mobile-nav');
-            if (mobileNav && !mobileNav.classList.contains('hidden')) {
-                mobileNav.classList.add('hidden');
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        // Renderizado de Tienda
-        function renderTienda() {
-            const grid = document.getElementById('grid-tienda');
-            const source = productsList.length > 0 ? productsList : DEFAULT_PRODUCTS;
-            const filtered = source.filter(p => {
-                const matchesCat = currentFilter === 'todos' || p.category === currentFilter;
-                const q = currentSearchQuery;
-                const matchesSearch = !q ||
-                    (p.name || '').toLowerCase().includes(q) ||
-                    (p.sku || '').toLowerCase().includes(q) ||
-                    (p.desc || '').toLowerCase().includes(q);
-                return matchesCat && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '<div class="col-span-full blueprint-card p-6 text-center font-mono text-xs text-silver">No se encontraron productos que coincidan con tu búsqueda.</div>';
-                return;
-            }
-
-            grid.innerHTML = filtered.map(item => `
-                <article class="blueprint-card overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="h-48 bg-cad-950/60 border-b border-white/5 overflow-hidden relative">
-                            <img src="${item.image || CATEGORY_IMAGES[item.category] || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO'}"
-                                 alt="${item.name}"
-                                 onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+INGENIERIA'"
-                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-3 left-3 px-2.5 py-1 bg-cad-950/80 backdrop-blur-md border border-white/10 rounded-full text-[10px] text-copper-400 font-semibold">
-                                ${item.sku}
-                            </span>
-                            <span class="absolute top-3 right-3 px-2.5 py-1 bg-cad-950/80 backdrop-blur-md border ${item.status === 'EN STOCK' ? 'border-emerald-500/40 text-emerald-400' : 'border-amber-500/40 text-amber-400'} rounded-full text-[10px] font-medium">
-                                ${item.status}
-                            </span>
-                        </div>
-                        <div class="p-6">
-                            <div class="flex items-start justify-between gap-3">
-                                <h3 class="font-display text-xl font-bold text-bone leading-snug">${item.name}</h3>
-                                <span class="font-display text-base font-extrabold text-crimson-400 shrink-0">${item.price}</span>
-                            </div>
-                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
-                        </div>
-                    </div>
-                    <div class="px-6 pb-6">
-                        <button type="button"
-                            onclick="openWhatsApp('Hola Fernando, quiero consultar disponibilidad de: ${item.name} [${item.sku}] (${item.price}) de JG Ingeniería.')"
-                            class="w-full btn-crimson py-2.5 px-4 text-xs">
-                            Consultar por WhatsApp
-                        </button>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        // Renderizado de Productos 3D y Automatización
-        function renderProjects() {
-            const source = projectsList.length > 0 ? projectsList : DEFAULT_PROJECTS;
-            const all3d = source.filter(p => p.category === '3d');
-            const p3d = current3DFilter === 'todos' ? all3d : all3d.filter(p => p.tech === current3DFilter);
-            const pAuto = source.filter(p => p.category === 'automatizacion');
-
-            document.getElementById('count-3d').textContent = p3d.length + ' productos';
-            document.getElementById('grid-3d').innerHTML = p3d.length === 0
-                ? '<div class="col-span-full blueprint-card p-6 text-center font-mono text-xs text-silver">No hay productos en esta categoría aún.</div>'
-                : p3d.map(item => `
-                <article class="blueprint-card overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="h-52 bg-cad-950/60 border-b border-white/5 overflow-hidden relative">
-                            <img src="${item.image || CATEGORY_IMAGES[item.tech] || 'https://placehold.co/600x400/11141a/dc2626?text=PRODUCTO+3D'}"
-                                 alt="${item.title}"
-                                 onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+3D'"
-                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-3 left-3 px-2.5 py-1 bg-cad-950/80 backdrop-blur-md border border-white/10 rounded-full text-[10px] text-copper-400 font-semibold">
-                                ${item.tech}
-                            </span>
-                        </div>
-                        <div class="p-6">
-                            <div class="flex items-start justify-between gap-3">
-                                <h3 class="font-display text-xl font-bold text-bone leading-snug">${item.title}</h3>
-                                <span class="font-display text-sm font-bold text-crimson-400 shrink-0">${item.price || 'A cotizar'}</span>
-                            </div>
-                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
-                        </div>
-                    </div>
-                    <div class="px-6 pb-6">
-                        <button type="button"
-                            onclick="openWhatsApp('Hola Fernando, quiero cotizar el producto de Impresión 3D: ${item.title} (${item.tech}) de JG Ingeniería.')"
-                            class="w-full btn-crimson py-2.5 px-4 text-xs">
-                            Cotizar por WhatsApp
-                        </button>
-                    </div>
-                </article>
-            `).join('');
-
-            document.getElementById('count-auto').textContent = pAuto.length + ' registros';
-            document.getElementById('grid-auto').innerHTML = pAuto.map(item => `
-                <article class="blueprint-card overflow-hidden flex flex-col sm:flex-row">
-                    <div class="sm:w-2/5 h-44 sm:h-auto bg-cad-950 border-b sm:border-b-0 sm:border-r border-cad-800 overflow-hidden shrink-0">
-                        <img src="${item.image || CATEGORY_IMAGES[item.tech] || 'https://placehold.co/600x400/11141a/dc2626?text=AUTOMATIZACION'}"
-                             alt="${item.title}"
-                             onerror="this.src='https://placehold.co/600x400/11141a/dc2626?text=JG+AUTO'"
-                             class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-5 flex flex-col justify-between flex-1">
-                        <div>
-                            <span class="font-mono text-[10px] text-crimson-400 uppercase font-bold">FICHA TÉCNICA // ${item.tech}</span>
-                            <h3 class="font-display text-2xl font-bold text-bone uppercase mt-1">${item.title}</h3>
-                            <p class="text-silver text-xs mt-2 leading-relaxed">${item.desc}</p>
-                        </div>
-                        <button type="button"
-                            onclick="openWhatsApp('Hola Fernando, vi el proyecto ${item.title} en JG Ingeniería y deseo información similar.')"
-                            class="mt-4 btn-steel px-3 py-2 text-[10px] self-start">
-                            Consultar Proyecto
-                        </button>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        // Renderizado de listas del Dashboard Admin
-        function renderAdminLists() {
-            const pBox = document.getElementById('admin-list-products');
-            const jBox = document.getElementById('admin-list-projects');
-
-            document.getElementById('admin-count-prod').textContent = productsList.length;
-            document.getElementById('admin-count-proj').textContent = projectsList.length;
-
-            pBox.innerHTML = productsList.length === 0
-                ? '<div class="p-5 font-mono text-xs text-silver">No hay productos guardados en la base de datos aún.</div>'
-                : productsList.map(item => `
-                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-cad-850/60">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img src="${item.image || CATEGORY_IMAGES[item.category] || ''}" alt=""
-                                 onerror="this.src='https://placehold.co/80x80/11141a/dc2626?text=JG'"
-                                 class="w-11 h-11 rounded-md object-cover border border-cad-700 shrink-0">
-                            <div class="min-w-0">
-                                <div class="font-mono text-[10px] text-copper-400">${item.sku} · ${item.price}</div>
-                                <div class="text-sm font-bold text-bone truncate">${item.name}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" data-edit-col="productos" data-edit-id="${item.id}" data-edit-title="${item.name}" data-edit-img="${item.image || ''}" class="edit-img-btn px-2.5 py-1.5 bg-cad-950 border border-cad-600 text-bone hover:border-copper-400 hover:text-copper-400 font-mono text-[10px] rounded-[2px]">
-                                Imagen
-                            </button>
-                            <button type="button" data-del-prod="${item.id}" class="del-prod-btn px-2.5 py-1.5 bg-cad-950 border border-crimson-700 text-crimson-400 hover:bg-crimson-700 hover:text-white font-mono text-[10px] rounded-[2px]">
-                                Eliminar
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-
-            jBox.innerHTML = projectsList.length === 0
-                ? '<div class="p-5 font-mono text-xs text-silver">No hay proyectos guardados en la base de datos aún.</div>'
-                : projectsList.map(item => `
-                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-cad-850/60">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img src="${item.image || CATEGORY_IMAGES[item.tech] || ''}" alt=""
-                                 onerror="this.src='https://placehold.co/80x80/11141a/e08b4a?text=3D'"
-                                 class="w-11 h-11 rounded-md object-cover border border-cad-700 shrink-0">
-                            <div class="min-w-0">
-                                <div class="font-mono text-[10px] text-crimson-400 uppercase">${item.category} · ${item.tech}</div>
-                                <div class="text-sm font-bold text-bone truncate">${item.title}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" data-edit-col="proyectos" data-edit-id="${item.id}" data-edit-title="${item.title}" data-edit-img="${item.image || ''}" class="edit-img-btn px-2.5 py-1.5 bg-cad-950 border border-cad-600 text-bone hover:border-copper-400 hover:text-copper-400 font-mono text-[10px] rounded-[2px]">
-                                Imagen
-                            </button>
-                            <button type="button" data-del-proj="${item.id}" class="del-proj-btn px-2.5 py-1.5 bg-cad-950 border border-crimson-700 text-crimson-400 hover:bg-crimson-700 hover:text-white font-mono text-[10px] rounded-[2px]">
-                                Eliminar
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-
-            // Bind editar imagen
-            document.querySelectorAll('.edit-img-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    editingTarget = { col: btn.dataset.editCol, id: btn.dataset.editId };
-                    document.getElementById('edit-img-title').textContent = btn.dataset.editTitle;
-                    const input = document.getElementById('edit-img-input');
-                    const preview = document.getElementById('edit-img-preview');
-                    input.value = btn.dataset.editImg || '';
-                    preview.src = btn.dataset.editImg || 'https://placehold.co/600x400/11141a/dc2626?text=SIN+IMAGEN';
-                    document.getElementById('edit-img-modal').classList.remove('hidden');
-                });
-            });
-
-            // Bind eliminar
-            pBox.querySelectorAll('.del-prod-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    if (!db || !currentUser) return;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'productos', btn.dataset.delProd));
-                        showToast('Producto eliminado.');
-                    } catch (e) {
-                        showToast('Error al eliminar producto.', 'error');
-                    }
-                });
-            });
-
-            jBox.querySelectorAll('.del-proj-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    if (!db || !currentUser) return;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'proyectos', btn.dataset.delProj));
-                        showToast('Proyecto eliminado.');
-                    } catch (e) {
-                        showToast('Error al eliminar proyecto.', 'error');
-                    }
-                });
-            });
-        }
-
-        // Eventos del modal de edición de imagen
-        document.getElementById('edit-img-input').addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-            document.getElementById('edit-img-preview').src = val || 'https://placehold.co/600x400/11141a/dc2626?text=SIN+IMAGEN';
-        });
-
-        document.getElementById('edit-img-cancel').addEventListener('click', () => {
-            editingTarget = null;
-            document.getElementById('edit-img-modal').classList.add('hidden');
-        });
-
-        document.getElementById('edit-img-save').addEventListener('click', async () => {
-            if (!editingTarget || !db || !currentUser) return;
-            const newUrl = document.getElementById('edit-img-input').value.trim();
-            if (!newUrl) {
-                showToast('Ingresa una URL de imagen válida.', 'error');
-                return;
-            }
-            try {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', editingTarget.col, editingTarget.id), {
-                    image: newUrl
-                });
-                document.getElementById('edit-img-modal').classList.add('hidden');
-                editingTarget = null;
-                showToast('Imagen actualizada correctamente.');
-            } catch (e) {
-                showToast('Error al actualizar la imagen.', 'error');
-            }
-        });
-
-        // Actualizar UI del Admin según sesión
-        function updateAdminUI() {
-            const loginBox = document.getElementById('admin-login-box');
-            const dashboard = document.getElementById('admin-dashboard');
-            const label = document.getElementById('admin-user-label');
-
-            if (isAdminLoggedIn && currentUser) {
-                loginBox.classList.add('hidden');
-                dashboard.classList.remove('hidden');
-                label.textContent = 'Usuario: ' + (currentUser.email || currentUser.uid);
-            } else {
-                loginBox.classList.remove('hidden');
-                dashboard.classList.add('hidden');
-            }
-        }
-
-        // Inicializar Firebase
-        async function initFirebase() {
-            try {
-                // Configuración real de tu proyecto Firebase (jg-ingenieria-36062)
-                const defaultFirebaseConfig = {
-                    apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
-                    authDomain: "jg-ingenieria-36062.firebaseapp.com",
-                    projectId: "jg-ingenieria-36062",
-                    storageBucket: "jg-ingenieria-36062.firebasestorage.app",
-                    messagingSenderId: "343287323004",
-                    appId: "1:343287323004:web:d69312e063a73dac962cf9"
-                };
-
-                const firebaseConfig = typeof __firebase_config !== 'undefined'
-                    ? JSON.parse(__firebase_config)
-                    : defaultFirebaseConfig;
-
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-
-                onAuthStateChanged(auth, (user) => {
-                    currentUser = user;
-                    if (user && !user.isAnonymous) {
-                        isAdminLoggedIn = true;
-                    }
-                    updateAdminUI();
-                });
-
-                const prodCol = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
-                onSnapshot(prodCol, (snap) => {
-                    productsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderTienda();
-                    renderAdminLists();
-                }, () => {
-                    renderTienda();
-                });
-
-                const projCol = collection(db, 'artifacts', appId, 'public', 'data', 'proyectos');
-                onSnapshot(projCol, (snap) => {
-                    projectsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderProjects();
-                    renderAdminLists();
-                }, () => {
-                    renderProjects();
-                });
-
-            } catch (err) {
-                renderTienda();
-                renderProjects();
-            }
-        }
-
-        // Eventos DOM
-        document.getElementById('year-now').textContent = new Date().getFullYear();
-
-        document.getElementById('mobile-toggle').addEventListener('click', () => {
-            document.getElementById('mobile-nav').classList.toggle('hidden');
-        });
-
-        document.querySelectorAll('.sku-filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentFilter = btn.getAttribute('data-filter');
-                document.querySelectorAll('.sku-filter-btn').forEach(b => {
-                    b.classList.remove('bg-crimson-600', 'text-bone', 'font-semibold', 'border-crimson-500');
-                    b.classList.add('bg-white/5', 'text-silver', 'border-white/10');
-                });
-                btn.classList.remove('bg-white/5', 'text-silver', 'border-white/10');
-                btn.classList.add('bg-crimson-600', 'text-bone', 'font-semibold', 'border-crimson-500');
-                renderTienda();
-            });
-        });
-
-        const tiendaSearchInput = document.getElementById('tienda-search');
-        if (tiendaSearchInput) {
-            tiendaSearchInput.addEventListener('input', (e) => {
-                currentSearchQuery = e.target.value.trim().toLowerCase();
-                renderTienda();
-            });
-        }
-
-        document.querySelectorAll('.filter3d-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                current3DFilter = btn.getAttribute('data-filter3d');
-                document.querySelectorAll('.filter3d-btn').forEach(b => {
-                    b.classList.remove('bg-crimson-600', 'text-bone', 'font-semibold', 'border-crimson-500');
-                    b.classList.add('bg-white/5', 'text-silver', 'border-white/10');
-                });
-                btn.classList.remove('bg-white/5', 'text-silver', 'border-white/10');
-                btn.classList.add('bg-crimson-600', 'text-bone', 'font-semibold', 'border-crimson-500');
-                renderProjects();
-            });
-        });
-
-        // Formulario Contacto
-        document.getElementById('form-contact').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('contact-name').value.trim();
-            const type = document.getElementById('contact-type').value;
-            const msg = document.getElementById('contact-msg').value.trim();
-            openWhatsApp(`Hola Fernando, soy ${name}. Escribo desde /contacto de JG Ingeniería:\n• Área: ${type}\n• Consulta: ${msg}`);
-        });
-
-        // Login Administrador
-        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!auth) {
-                showToast('Firebase Auth no está configurado aún.', 'error');
-                return;
-            }
-            const email = document.getElementById('admin-email').value.trim();
-            const password = document.getElementById('admin-password').value;
-            try {
-                const cred = await signInWithEmailAndPassword(auth, email, password);
-                currentUser = cred.user;
-                isAdminLoggedIn = true;
-                updateAdminUI();
-                showToast('Bienvenido al Panel de Administración.');
-            } catch (err) {
-                showToast('Credenciales incorrectas o usuario no registrado en Firebase Auth.', 'error');
-            }
-        });
-
-        // Logout Administrador
-        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
-            if (auth) {
-                await signOut(auth);
-                isAdminLoggedIn = false;
-                await signInAnonymously(auth);
-                currentUser = auth.currentUser;
-            }
-            updateAdminUI();
-            showToast('Sesión cerrada.');
-        });
-
-        // Agregar Producto
-        document.getElementById('form-add-product').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!db || !currentUser) return;
-            const category = document.getElementById('prod-category').value;
-            const defaultImg = CATEGORY_IMAGES[category] || 'https://placehold.co/600x400/11141a/dc2626?text=JG+PRODUCTO';
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'productos'), {
-                    sku: document.getElementById('prod-sku').value.trim().toUpperCase(),
-                    price: document.getElementById('prod-price').value.trim(),
-                    name: document.getElementById('prod-name').value.trim(),
-                    category: category,
-                    status: document.getElementById('prod-status').value,
-                    image: document.getElementById('prod-img-url').value.trim() || defaultImg,
-                    desc: document.getElementById('prod-desc').value.trim(),
-                    createdAt: Date.now()
-                });
-                e.target.reset();
-                const prev = document.getElementById('prod-img-preview');
-                if (prev) { prev.src = ''; prev.classList.add('hidden'); }
-                showToast('Producto publicado correctamente.');
-            } catch (err) {
-                showToast('Error al publicar producto.', 'error');
-            }
-        });
-
-        // Agregar Proyecto / Producto 3D
-        document.getElementById('form-add-project').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!db || !currentUser) return;
-            const tech = document.getElementById('proj-tech').value;
-            const defaultImg = CATEGORY_IMAGES[tech] || 'https://placehold.co/600x400/11141a/e08b4a?text=JG+3D';
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'proyectos'), {
-                    category: document.getElementById('proj-category').value,
-                    tech: tech,
-                    title: document.getElementById('proj-title').value.trim(),
-                    price: document.getElementById('proj-price').value.trim() || 'A cotizar',
-                    image: document.getElementById('proj-img-url').value.trim() || defaultImg,
-                    desc: document.getElementById('proj-desc').value.trim(),
-                    createdAt: Date.now()
-                });
-                e.target.reset();
-                const prev = document.getElementById('proj-img-preview');
-                if (prev) { prev.src = ''; prev.classList.add('hidden'); }
-                showToast('Producto / proyecto publicado correctamente.');
-            } catch (err) {
-                showToast('Error al publicar.', 'error');
-            }
-        });
-
-        // Arrancar
-        renderTienda();
-        renderProjects();
-        initFirebase();
-    </script>
-</body>
-</html>
+      <div id="admin-panel" class="hidden space-y-6">
