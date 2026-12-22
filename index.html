@@ -399,6 +399,26 @@
                 </div>
             </div>
 
+            <!-- Barra de Datos Rápidos / Confianza -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="blueprint-card p-5 text-center sm:text-left">
+                    <div class="font-display text-3xl sm:text-4xl font-bold text-crimson-400 leading-none">+50</div>
+                    <div class="font-mono text-[10px] sm:text-[11px] text-silver uppercase mt-1.5 tracking-wider">Proyectos &amp; Piezas Entregadas</div>
+                </div>
+                <div class="blueprint-card p-5 text-center sm:text-left">
+                    <div class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase leading-none">CUENCA</div>
+                    <div class="font-mono text-[10px] sm:text-[11px] text-copper-400 uppercase mt-1.5 tracking-wider">Atención Directa &amp; Soporte</div>
+                </div>
+                <div class="blueprint-card p-5 text-center sm:text-left">
+                    <div class="font-display text-2xl sm:text-3xl font-bold text-emerald-400 uppercase leading-none">100%</div>
+                    <div class="font-mono text-[10px] sm:text-[11px] text-silver uppercase mt-1.5 tracking-wider">Garantía Técnica Real</div>
+                </div>
+                <div class="blueprint-card p-5 text-center sm:text-left">
+                    <div class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase leading-none">ECUADOR</div>
+                    <div class="font-mono text-[10px] sm:text-[11px] text-copper-400 uppercase mt-1.5 tracking-wider">Envíos a Todo el País</div>
+                </div>
+            </div>
+
             <!-- Bloque Sobre el Ingeniero -->
             <div class="blueprint-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div class="flex items-center gap-5">
@@ -452,6 +472,31 @@
                     <button type="button" data-filter3d="Cascos &amp; Cosplay" class="filter3d-btn px-3.5 py-2 bg-cad-950 text-silver border border-cad-700 hover:border-crimson-600 rounded-[2px]">
                         Cascos &amp; Cosplay
                     </button>
+                </div>
+            </div>
+
+            <!-- Cómo pedir tu pieza 3D en 3 pasos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="blueprint-card p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 bg-cad-950 border border-crimson-700 text-crimson-400 font-mono font-bold text-sm flex items-center justify-center shrink-0 rounded-[2px]">01</div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-bone uppercase">Envías tu idea o foto</h3>
+                        <p class="text-silver text-xs mt-1">Compártenos una imagen de referencia, medida o archivo 3D por WhatsApp.</p>
+                    </div>
+                </div>
+                <div class="blueprint-card p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 bg-cad-950 border border-copper-500/70 text-copper-400 font-mono font-bold text-sm flex items-center justify-center shrink-0 rounded-[2px]">02</div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-bone uppercase">Te cotizamos rápido</h3>
+                        <p class="text-silver text-xs mt-1">Te confirmamos el precio exacto, tamaño y tiempo estimado de entrega.</p>
+                    </div>
+                </div>
+                <div class="blueprint-card p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 bg-cad-950 border border-emerald-500/70 text-emerald-400 font-mono font-bold text-sm flex items-center justify-center shrink-0 rounded-[2px]">03</div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-bone uppercase">Imprimimos y entregamos</h3>
+                        <p class="text-silver text-xs mt-1">Entrega personal en Cuenca o envío seguro a cualquier ciudad del Ecuador.</p>
+                    </div>
                 </div>
             </div>
 
@@ -569,6 +614,24 @@
                 </div>
             </div>
 
+            <!-- Buscador + Banda de Garantía y Envíos -->
+            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="tienda-search" placeholder="Buscar por nombre o código SKU (ej. cargador, SKU-101)..."
+                           class="cad-input w-full pl-9 pr-4 py-2.5 text-xs">
+                    <svg class="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+                <div class="px-4 py-2.5 bg-cad-900 border border-cad-700 rounded-[2px] font-mono text-[11px] text-silver flex flex-wrap items-center gap-3">
+                    <span class="text-emerald-400">● Entregas en Cuenca</span>
+                    <span>•</span>
+                    <span class="text-copper-400">Envíos Servientrega / Tramaco</span>
+                    <span>•</span>
+                    <span class="text-bone">Garantía directa</span>
+                </div>
+            </div>
+
             <!-- Grid de Productos -->
             <div id="grid-tienda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
@@ -611,9 +674,12 @@
                     </div>
 
                     <div class="blueprint-card p-6 font-mono text-xs space-y-1.5">
-                        <div class="text-copper-400 font-bold uppercase">Ubicación</div>
+                        <div class="text-copper-400 font-bold uppercase">Ubicación &amp; Horarios</div>
                         <div class="text-bone text-sm font-sans">Cuenca, Azuay — Ecuador</div>
                         <div class="text-silver">COORD: -2.9001° S, -79.0059° W</div>
+                        <div class="pt-2 mt-2 border-t border-cad-800 text-silver">
+                            <span class="text-emerald-400">HORARIO:</span> Lunes a Sábado · 08:30 – 19:00
+                        </div>
                     </div>
                 </div>
 
@@ -645,6 +711,43 @@
                             Enviar Consulta por WhatsApp
                         </button>
                     </form>
+                </div>
+            </div>
+
+            <!-- Preguntas Frecuentes (FAQ) -->
+            <div class="blueprint-card p-6 sm:p-8 space-y-4">
+                <div class="border-b border-cad-800 pb-3">
+                    <div class="font-mono text-xs text-crimson-400 mb-1">[SOPORTE // FAQ]</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-bone uppercase">Preguntas Frecuentes</h2>
+                </div>
+                <div class="space-y-3">
+                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
+                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
+                            <span>¿Hacen envíos fuera de Cuenca?</span>
+                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
+                            Sí. En Cuenca realizamos entregas personales y envíos a todo el Ecuador mediante Servientrega o Tramaco con número de guía.
+                        </div>
+                    </details>
+                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
+                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
+                            <span>¿Cómo envío mi idea si no tengo el archivo 3D?</span>
+                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
+                            No necesitas tener el archivo listo. Puedes enviarnos una foto de referencia, un logo o las medidas aproximadas por WhatsApp y te ayudamos a prepararlo y cotizarlo.
+                        </div>
+                    </details>
+                    <details class="group bg-cad-950 border border-cad-700 rounded-[2px] open:border-crimson-700">
+                        <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-bone font-bold flex items-center justify-between list-none">
+                            <span>¿Qué métodos de pago aceptan?</span>
+                            <span class="text-crimson-400 group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="px-4 pb-3.5 text-silver text-xs leading-relaxed border-t border-cad-800 pt-2.5">
+                            Aceptamos transferencias bancarias (Banco Pichincha, Banco Guayaquil y cooperativas) y pago en efectivo en entregas locales en Cuenca.
+                        </div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -872,6 +975,7 @@
         let productsList = [];
         let projectsList = [];
         let currentFilter = 'todos';
+        let currentSearchQuery = '';
         let current3DFilter = 'todos';
 
         // Diccionario de imágenes referenciales por categoría
@@ -952,7 +1056,20 @@
         function renderTienda() {
             const grid = document.getElementById('grid-tienda');
             const source = productsList.length > 0 ? productsList : DEFAULT_PRODUCTS;
-            const filtered = currentFilter === 'todos' ? source : source.filter(p => p.category === currentFilter);
+            const filtered = source.filter(p => {
+                const matchesCat = currentFilter === 'todos' || p.category === currentFilter;
+                const q = currentSearchQuery;
+                const matchesSearch = !q ||
+                    (p.name || '').toLowerCase().includes(q) ||
+                    (p.sku || '').toLowerCase().includes(q) ||
+                    (p.desc || '').toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full blueprint-card p-6 text-center font-mono text-xs text-silver">No se encontraron productos que coincidan con tu búsqueda.</div>';
+                return;
+            }
 
             grid.innerHTML = filtered.map(item => `
                 <article class="blueprint-card overflow-hidden flex flex-col justify-between">
@@ -1211,6 +1328,14 @@
                 renderTienda();
             });
         });
+
+        const tiendaSearchInput = document.getElementById('tienda-search');
+        if (tiendaSearchInput) {
+            tiendaSearchInput.addEventListener('input', (e) => {
+                currentSearchQuery = e.target.value.trim().toLowerCase();
+                renderTienda();
+            });
+        }
 
         document.querySelectorAll('.filter3d-btn').forEach(btn => {
             btn.addEventListener('click', () => {
