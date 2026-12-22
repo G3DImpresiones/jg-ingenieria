@@ -1113,6 +1113,32 @@
             window.open('https://www.tiktok.com/@jg_ingenieria', '_blank', 'noopener,noreferrer');
         };
 
+        // Navegación entre vistas (SPA)
+        window.navigateTo = function(route) {
+            const targetView = document.getElementById('view-' + route);
+            if (!targetView) return;
+
+            document.querySelectorAll('.page-view').forEach(section => {
+                section.classList.remove('active');
+            });
+            targetView.classList.add('active');
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                if (tab.dataset.route === route) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            const mobileNav = document.getElementById('mobile-nav');
+            if (mobileNav && !mobileNav.classList.contains('hidden')) {
+                mobileNav.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
         // Renderizado de Tienda
         function renderTienda() {
             const grid = document.getElementById('grid-tienda');
