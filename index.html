@@ -832,6 +832,17 @@
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Imagen (Opcional)</label>
                                 <input type="text" id="prod-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
+                                <div class="flex gap-2 mt-2">
+                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                                        <span>📷 Tomar foto</span>
+                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview')">
+                                    </label>
+                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                                        <span>🖼️ Galería</span>
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview')">
+                                    </label>
+                                </div>
+                                <img id="prod-img-preview" src="" alt="" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-cad-700">
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
@@ -884,6 +895,17 @@
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">URL de Foto (Opcional)</label>
                                 <input type="text" id="proj-img-url" placeholder="https://... o vacío para imagen referencial" class="cad-input w-full px-3 py-2 text-xs">
+                                <div class="flex gap-2 mt-2">
+                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                                        <span>📷 Tomar foto</span>
+                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'proj-img-url', 'proj-img-preview')">
+                                    </label>
+                                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                                        <span>🖼️ Galería</span>
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'proj-img-url', 'proj-img-preview')">
+                                    </label>
+                                </div>
+                                <img id="proj-img-preview" src="" alt="" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-cad-700">
                             </div>
                             <div>
                                 <label class="block font-mono text-[10px] text-silver mb-1 uppercase">Descripción Corta</label>
@@ -933,6 +955,16 @@
             <div>
                 <label class="block font-mono text-[10px] text-silver mb-1.5 uppercase">Nueva URL de Imagen</label>
                 <input type="text" id="edit-img-input" placeholder="https://..." class="cad-input w-full px-3.5 py-2.5 text-xs">
+                <div class="flex gap-2 mt-2">
+                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                        <span>📷 Tomar foto</span>
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'edit-img-input', 'edit-img-preview')">
+                    </label>
+                    <label class="flex-1 cursor-pointer btn-steel py-2 px-2 text-[10px] text-center flex items-center justify-center gap-1">
+                        <span>🖼️ Galería</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'edit-img-input', 'edit-img-preview')">
+                    </label>
+                </div>
             </div>
             <div class="flex gap-3 pt-1">
                 <button type="button" id="edit-img-cancel" class="btn-steel flex-1 py-2.5 text-xs">Cancelar</button>
@@ -1028,21 +1060,43 @@
             setTimeout(() => toast.remove(), 3500);
         }
 
-        // Navegación Multipágina
-        window.navigateTo = function(route) {
-            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
-            const target = document.getElementById('view-' + route);
-            if (target) target.classList.add('active');
-
-            document.querySelectorAll('.nav-tab').forEach(tab => {
-                tab.classList.toggle('active', tab.getAttribute('data-route') === route);
-            });
-
-            const ind = document.getElementById('route-indicator');
-            if (ind) ind.textContent = 'RUTA: /' + route;
-
-            document.getElementById('mobile-nav').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Compresión y carga de foto desde cámara o galería
+        window.handleImageUpload = function(inputEl, targetInputId, previewImgId) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 900;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height && width > maxSize) {
+                        height = Math.round((height * maxSize) / width);
+                        width = maxSize;
+                    } else if (height > maxSize) {
+                        width = Math.round((width * maxSize) / height);
+                        height = maxSize;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    const targetInput = document.getElementById(targetInputId);
+                    if (targetInput) targetInput.value = compressedDataUrl;
+                    const previewImg = document.getElementById(previewImgId);
+                    if (previewImg) {
+                        previewImg.src = compressedDataUrl;
+                        previewImg.classList.remove('hidden');
+                    }
+                    showToast('Foto lista y optimizada para guardar.');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            inputEl.value = '';
         };
 
         // Enlaces externos (WhatsApp construido dinámicamente en JS)
@@ -1479,6 +1533,8 @@
                     createdAt: Date.now()
                 });
                 e.target.reset();
+                const prev = document.getElementById('prod-img-preview');
+                if (prev) { prev.src = ''; prev.classList.add('hidden'); }
                 showToast('Producto publicado correctamente.');
             } catch (err) {
                 showToast('Error al publicar producto.', 'error');
@@ -1502,6 +1558,8 @@
                     createdAt: Date.now()
                 });
                 e.target.reset();
+                const prev = document.getElementById('proj-img-preview');
+                if (prev) { prev.src = ''; prev.classList.add('hidden'); }
                 showToast('Producto / proyecto publicado correctamente.');
             } catch (err) {
                 showToast('Error al publicar.', 'error');
