@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JG Ingeniería — Cuenca, Ecuador</title>
+  <meta name="description" content="Impresión 3D, proyectos electrónicos, automatización industrial y tienda en Cuenca, Ecuador. Cotiza directo por WhatsApp." />
+  <meta property="og:title" content="JG Ingeniería — Cuenca, Ecuador" />
+  <meta property="og:description" content="Impresión 3D, proyectos electrónicos, automatización industrial y tienda con envíos a todo el país." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111114'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23dc2626'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -211,6 +216,7 @@
     let currentUser = null;
     let seededDefaults = false;
     let toastTimer = null;
+    let processingImages = 0;
 
     let activeView = "home";
     let activeAreaId = null;
@@ -226,6 +232,21 @@
       toast.classList.remove("hidden");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function setImageProcessing(state, statusId, submitBtn) {
+      processingImages += state ? 1 : -1;
+      if (processingImages < 0) processingImages = 0;
+      const statusEl = statusId ? $(statusId) : null;
+      if (statusEl) {
+        statusEl.textContent = state ? "Procesando foto..." : "";
+        statusEl.classList.toggle("hidden", !state);
+      }
+      if (submitBtn) {
+        submitBtn.disabled = processingImages > 0;
+        submitBtn.classList.toggle("opacity-60", processingImages > 0);
+        submitBtn.classList.toggle("cursor-not-allowed", processingImages > 0);
+      }
     }
 
     function sanitizePhone(raw) {
@@ -412,7 +433,7 @@
               <div class="p-6 space-y-2 flex-1 flex flex-col justify-between">
                 <div class="space-y-1.5">
                   <span class="text-[11px] uppercase tracking-wider text-red-400 font-semibold">Servicio especializado</span>
-                  <h3 class="font-display text-xl font-bold text-white group-hover:text-red-400 transition">${area.name}</h3>
+                  <h3 class="font-display text-xl font-bold text-white group-hover:text-red-400 transition line-clamp-1">${area.name}</h3>
                   <p class="text-sm text-zinc-400 line-clamp-2">${area.description || ""}</p>
                 </div>
                 <div class="pt-3 text-xs font-medium text-zinc-300 flex items-center gap-1.5">
@@ -442,10 +463,15 @@
       const displayPrice = mode === "mayor"
         ? (p.wholesalePrice || p.price || "")
         : (p.price || "");
-      const priceLabel = displayPrice
-        ? `$${displayPrice}`
-        : "A cotizar";
-      const priceTag = mode === "mayor" && p.wholesalePrice
+      const hasPrice = Boolean(displayPrice);
+      const priceLabel = hasPrice ? `$${displayPrice}` : "A cotizar";
+      const isMayor = mode === "mayor" && Boolean(p.wholesalePrice);
+      const priceColor = !hasPrice
+        ? "text-zinc-300"
+        : isMayor
+          ? "text-emerald-400"
+          : "text-red-400";
+      const priceTag = isMayor
         ? `<span class="ml-1.5 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Por mayor</span>`
         : "";
 
@@ -457,16 +483,16 @@
           </div>
           <div class="p-5 flex-1 flex flex-col justify-between gap-4">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-zinc-400">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400 line-clamp-1">
                 ${[areaName, catName].filter(Boolean).join(" · ")}${p.sku ? " · SKU " + p.sku : ""}
               </span>
-              <h4 class="font-display font-semibold text-white text-base mt-1">${p.name}</h4>
+              <h4 class="font-display font-semibold text-white text-base mt-1 line-clamp-2">${p.name}</h4>
               <p class="text-sm text-zinc-400 mt-1.5 line-clamp-2">${p.description || ""}</p>
             </div>
             <div class="space-y-2.5 pt-3 border-t border-zinc-800/80">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center tabular-nums">
-                  <span class="text-red-400 font-semibold text-sm">${priceLabel}</span>${priceTag}
+                  <span class="${priceColor} font-semibold text-sm">${priceLabel}</span>${priceTag}
                 </div>
                 <button onclick="addToQuote('${p.id}', '${mode}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition shrink-0">
                   + Cotización
@@ -503,7 +529,7 @@
                 <span class="text-red-400 uppercase tracking-wider text-[10px] font-semibold">Categoría</span>
                 <span>${count} item${count === 1 ? "" : "s"}</span>
               </div>
-              <h3 class="font-display font-bold text-white text-lg mt-1">${cat.name}</h3>
+              <h3 class="font-display font-bold text-white text-lg mt-1 line-clamp-1">${cat.name}</h3>
               <p class="text-sm text-zinc-400 mt-1 line-clamp-2">${cat.description || ""}</p>
             </div>
           </button>
@@ -563,6 +589,11 @@
                (p.description || "").toLowerCase().includes(q);
       });
 
+      const countEl = $("store-results-count");
+      if (countEl) {
+        countEl.textContent = `${storeItems.length} producto${storeItems.length === 1 ? "" : "s"} visible${storeItems.length === 1 ? "" : "s"}`;
+      }
+
       const container = $("store-sections");
       if (!container) return;
 
@@ -588,7 +619,7 @@
               <h3 class="font-display text-xl font-bold text-white">${g.title}</h3>
               ${g.desc ? `<p class="text-xs text-zinc-400 mt-0.5">${g.desc}</p>` : ""}
             </div>
-            <span class="text-xs text-zinc-400">${g.items.length} producto${g.items.length === 1 ? "" : "s"}</span>
+            <span class="text-xs text-zinc-400 tabular-nums">${g.items.length} producto${g.items.length === 1 ? "" : "s"}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${g.items.map((p) => productCardHTML(p, mode)).join("")}
@@ -828,22 +859,28 @@
       $("store-search").addEventListener("input", renderStore);
       $("store-cat-filter").addEventListener("change", renderStore);
 
-      const bindImageInput = (fileId, targetId, previewId) => {
+      const bindImageInput = (fileId, targetId, previewId, statusId, formId) => {
+        const submitBtn = formId ? $(formId)?.querySelector("button[type='submit'], button:not([type])") : null;
         $(fileId).addEventListener("change", async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
-          const compressed = await compressImage(f);
-          $(targetId).value = compressed;
-          if (previewId) updateImagePreview(previewId, compressed);
+          setImageProcessing(true, statusId, submitBtn);
+          try {
+            const compressed = await compressImage(f);
+            $(targetId).value = compressed;
+            if (previewId) updateImagePreview(previewId, compressed);
+          } finally {
+            setImageProcessing(false, statusId, submitBtn);
+          }
         });
         $(targetId).addEventListener("input", (e) => {
           if (previewId) updateImagePreview(previewId, e.target.value);
         });
       };
-      bindImageInput("area-file", "area-image", "area-preview");
-      bindImageInput("cat-file", "cat-image", "cat-preview");
-      bindImageInput("prod-file", "prod-image", "prod-preview");
-      bindImageInput("edit-file", "edit-image", "edit-preview");
+      bindImageInput("area-file", "area-image", "area-preview", "area-img-status", "area-form");
+      bindImageInput("cat-file", "cat-image", "cat-preview", "cat-img-status", "cat-form");
+      bindImageInput("prod-file", "prod-image", "prod-preview", "prod-img-status", "prod-form");
+      bindImageInput("edit-file", "edit-image", "edit-preview", "edit-img-status", "edit-form");
 
       $("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1166,7 +1203,10 @@
             Lista exclusiva · Precios al por mayor
           </div>
           <h2 id="store-heading" class="font-display text-3xl font-bold text-white">Catálogo Tienda</h2>
-          <p class="text-sm text-zinc-400">Productos disponibles de nuestra tienda, organizados por categoría.</p>
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
+            <span>Productos disponibles de nuestra tienda, organizados por categoría.</span>
+            <span id="store-results-count" class="text-xs px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 tabular-nums"></span>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
           <select id="store-cat-filter" class="rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm"></select>
@@ -1239,6 +1279,7 @@
             <input id="area-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="area-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <img id="area-preview" alt="Vista previa servicio" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <div id="area-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="area-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1252,6 +1293,7 @@
             <input id="cat-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="cat-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <img id="cat-preview" alt="Vista previa categoría" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <div id="cat-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="cat-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1271,6 +1313,7 @@
             <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <img id="prod-preview" alt="Vista previa producto" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <div id="prod-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="prod-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1326,6 +1369,7 @@
       </div>
       <input id="edit-image" placeholder="URL de foto" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       <img id="edit-preview" alt="Vista previa edición" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+      <div id="edit-img-status" class="hidden text-xs text-amber-300"></div>
       <label class="block text-xs text-zinc-400">Tomar foto o elegir de galería:
         <input id="edit-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
       </label>
