@@ -38,6 +38,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_WHATSAPP_NUMBER = "593999999999"; // Fallback si aún no guardas uno en el panel Admin
+    const FALLBACK_IMG = "https://placehold.co/900x675/121215/f4f4f5?text=JG+Ingenieria";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
@@ -209,16 +210,45 @@
     let quoteCart = [];
     let currentUser = null;
     let seededDefaults = false;
+    let toastTimer = null;
 
+    let activeView = "home";
     let activeAreaId = null;
     let activeCategoryId = null;
     let activeCatalogMode = "normal"; // "normal" | "mayor" (solo por enlace ?catalogo=mayor)
 
     const $ = (id) => document.getElementById(id);
 
+    function showToast(message) {
+      const toast = $("toast-banner");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
     function sanitizePhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
       return digits || DEFAULT_WHATSAPP_NUMBER;
+    }
+
+    function safeImageSrc(src) {
+      const trimmed = (src || "").trim();
+      return trimmed || FALLBACK_IMG;
+    }
+
+    function updateImagePreview(previewId, src) {
+      const img = $(previewId);
+      if (!img) return;
+      const trimmed = (src || "").trim();
+      if (!trimmed) {
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        return;
+      }
+      img.src = trimmed;
+      img.classList.remove("hidden");
     }
 
     function compressImage(file, maxWidth = 960, quality = 0.76) {
@@ -245,6 +275,16 @@
 
     function buildWhatsAppUrl(lines) {
       return `https://wa.me/${sanitizePhone(whatsappNumber)}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+    }
+
+    function updateWppStatusUI() {
+      const clean = sanitizePhone(whatsappNumber);
+      if ($("admin-wpp-number")) $("admin-wpp-number").value = clean;
+      if ($("admin-wpp-status")) $("admin-wpp-status").textContent = `Activo: +${clean}`;
+      const testLink = $("admin-wpp-test");
+      if (testLink) {
+        testLink.href = buildWhatsAppUrl(["Hola JG Ingeniería, prueba de enlace de cotización."]);
+      }
     }
 
     function getAreaName(id) {
@@ -280,7 +320,7 @@
       const url = `${getBaseUrl()}?catalogo=${mode}`;
       try {
         await navigator.clipboard.writeText(url);
-        alert(`Enlace copiado:\n${url}`);
+        showToast("Enlace copiado al portapapeles");
       } catch {
         prompt("Copia este enlace:", url);
       }
@@ -298,6 +338,7 @@
     };
 
     window.navigateTo = (view, opts = {}) => {
+      activeView = view;
       if (opts.areaId !== undefined) activeAreaId = opts.areaId;
       if (opts.categoryId !== undefined) activeCategoryId = opts.categoryId;
       if (opts.catalogMode !== undefined) activeCatalogMode = opts.catalogMode;
@@ -305,6 +346,14 @@
       document.querySelectorAll("[data-view]").forEach((el) => {
         el.classList.toggle("hidden", el.dataset.view !== view);
       });
+
+      const storeBtn = $("header-store-btn");
+      if (storeBtn) {
+        const isStore = view === "store";
+        storeBtn.className = isStore
+          ? "px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-100 text-zinc-950 font-medium border border-zinc-100 transition"
+          : "px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition";
+      }
 
       toggleMobileMenu(true);
       renderNav();
@@ -317,8 +366,7 @@
     function renderNav() {
       const nav = $("main-nav");
       const mobileNav = $("mobile-nav");
-      const areaView = document.querySelector("[data-view='area']");
-      const inArea = areaView ? !areaView.classList.contains("hidden") : false;
+      const inArea = activeView === "area";
 
       if (nav) {
         nav.innerHTML = areas.map((a) => {
@@ -354,7 +402,7 @@
             <button onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null })"
               class="group text-left rounded-3xl bg-zinc-900/75 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition duration-300 flex flex-col">
               <div class="aspect-[16/10] bg-zinc-950 overflow-hidden relative">
-                <img src="${area.image || 'https://placehold.co/900x540/121215/f4f4f5?text=Servicio'}" alt="${area.name}"
+                <img src="${safeImageSrc(area.image)}" alt="${area.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
                   class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent"></div>
                 <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-zinc-950/75 backdrop-blur border border-zinc-700/80 text-[11px] text-zinc-200 font-medium">
@@ -403,8 +451,8 @@
 
       return `
         <article class="rounded-2xl bg-zinc-900/75 border border-zinc-800/90 hover:border-zinc-700 overflow-hidden flex flex-col transition">
-          <div class="aspect-[16/10] bg-zinc-950 overflow-hidden">
-            <img src="${p.image || 'https://placehold.co/800x500/121215/f4f4f5?text=JG+Ingenieria'}" alt="${p.name}"
+          <div class="aspect-[4/3] bg-zinc-950 overflow-hidden">
+            <img src="${safeImageSrc(p.image)}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
               class="w-full h-full object-cover" />
           </div>
           <div class="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -416,11 +464,11 @@
               <p class="text-sm text-zinc-400 mt-1.5 line-clamp-2">${p.description || ""}</p>
             </div>
             <div class="space-y-2.5 pt-3 border-t border-zinc-800/80">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center tabular-nums">
                   <span class="text-red-400 font-semibold text-sm">${priceLabel}</span>${priceTag}
                 </div>
-                <button onclick="addToQuote('${p.id}', '${mode}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">
+                <button onclick="addToQuote('${p.id}', '${mode}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition shrink-0">
                   + Cotización
                 </button>
               </div>
@@ -446,8 +494,8 @@
         return `
           <button onclick="navigateTo('category', { areaId: '${area.id}', categoryId: '${cat.id}' })"
             class="group text-left rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition">
-            <div class="aspect-[16/10] bg-zinc-950 overflow-hidden">
-              <img src="${cat.image || 'https://placehold.co/800x500/121215/f4f4f5?text=Categoria'}" alt="${cat.name}"
+            <div class="aspect-[4/3] bg-zinc-950 overflow-hidden">
+              <img src="${safeImageSrc(cat.image)}" alt="${cat.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
                 class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
             </div>
             <div class="p-5">
@@ -572,6 +620,7 @@
       if (existing) existing.qty += 1;
       else quoteCart.push({ id: p.id, name: p.name, sku: p.sku || "", price: chosenPrice, mode, qty: 1 });
       renderQuoteBar();
+      showToast("Agregado a la cotización");
     };
 
     window.changeQuoteQty = (productId, mode, delta) => {
@@ -599,14 +648,16 @@
 
     function renderQuoteBar() {
       const bar = $("quote-bar");
+      const mainEl = $("main-content");
       if (!bar) return;
       const total = quoteCart.reduce((acc, i) => acc + i.qty, 0);
       bar.classList.toggle("hidden", total === 0);
+      if (mainEl) mainEl.classList.toggle("pb-36", total > 0);
       $("quote-count").textContent = total;
       $("quote-items").innerHTML = quoteCart.map((i) => `
         <div class="flex items-center justify-between gap-2 text-xs bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
           <span class="truncate">${i.name}${i.mode === "mayor" ? " (Mayor)" : ""}</span>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
             <button onclick="changeQuoteQty('${i.id}', '${i.mode}', -1)" class="px-2 py-0.5 rounded bg-zinc-800">-</button>
             <span>${i.qty}</span>
             <button onclick="changeQuoteQty('${i.id}', '${i.mode}', 1)" class="px-2 py-0.5 rounded bg-zinc-800">+</button>
@@ -657,7 +708,7 @@
       $("admin-areas-list").innerHTML = areas.map((a) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${a.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Area'}" class="w-14 h-10 object-cover rounded-lg" />
+            <img src="${safeImageSrc(a.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
             <div class="min-w-0">
               <div class="text-sm font-medium truncate">${a.name}</div>
               <div class="text-xs text-zinc-400 truncate">${a.description || ""}</div>
@@ -674,7 +725,7 @@
       $("admin-cats-list").innerHTML = realCats.map((c) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${c.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Cat'}" class="w-14 h-10 object-cover rounded-lg" />
+            <img src="${safeImageSrc(c.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
             <div class="min-w-0">
               <div class="text-sm font-medium truncate">${c.name}</div>
               <div class="text-xs text-zinc-400">${getAreaName(c.areaId)}</div>
@@ -691,10 +742,10 @@
       $("admin-prods-list").innerHTML = realProds.map((p) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${p.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Item'}" class="w-14 h-10 object-cover rounded-lg" />
+            <img src="${safeImageSrc(p.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
             <div class="min-w-0">
               <div class="text-sm font-medium truncate">${p.name}</div>
-              <div class="text-xs text-zinc-400">
+              <div class="text-xs text-zinc-400 tabular-nums">
                 ${[getAreaName(p.areaId), getCategoryName(p.categoryId)].filter(Boolean).join(" / ")}
                 ${p.price ? ` · Normal $${p.price}` : ""}${p.wholesalePrice ? ` · Mayor $${p.wholesalePrice}` : ""}
               </div>
@@ -723,6 +774,7 @@
       $("edit-price").value = item.price || "";
       $("edit-wholesale-price").value = item.wholesalePrice || "";
       $("edit-sku").value = item.sku || "";
+      updateImagePreview("edit-preview", item.image || "");
       $("edit-modal").classList.remove("hidden");
     };
 
@@ -734,6 +786,7 @@
       if (!currentUser) return alert("Inicia sesión primero.");
       if (!confirm("¿Eliminar este elemento de forma permanente?")) return;
       await deleteDoc(doc(db, colName, id));
+      showToast("Elemento eliminado");
     };
 
     async function ensureDefaultAreasOnce(snap) {
@@ -749,7 +802,7 @@
       renderHome();
       syncAdminSelectors();
       renderAdminCatalogLinks();
-      if ($("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
+      updateWppStatusUI();
 
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("catalogo");
@@ -757,21 +810,40 @@
         navigateTo("store", { catalogMode: catParam });
       }
 
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          toggleMobileMenu(true);
+          closeEditModal();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const header = document.querySelector("header");
+        if (header && !header.contains(e.target)) {
+          toggleMobileMenu(true);
+        }
+      });
+
       $("prod-area").addEventListener("change", syncProdCategories);
       $("store-search").addEventListener("input", renderStore);
       $("store-cat-filter").addEventListener("change", renderStore);
 
-      const bindImageInput = (fileId, targetId) => {
+      const bindImageInput = (fileId, targetId, previewId) => {
         $(fileId).addEventListener("change", async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
-          $(targetId).value = await compressImage(f);
+          const compressed = await compressImage(f);
+          $(targetId).value = compressed;
+          if (previewId) updateImagePreview(previewId, compressed);
+        });
+        $(targetId).addEventListener("input", (e) => {
+          if (previewId) updateImagePreview(previewId, e.target.value);
         });
       };
-      bindImageInput("area-file", "area-image");
-      bindImageInput("cat-file", "cat-image");
-      bindImageInput("prod-file", "prod-image");
-      bindImageInput("edit-file", "edit-image");
+      bindImageInput("area-file", "area-image", "area-preview");
+      bindImageInput("cat-file", "cat-image", "cat-preview");
+      bindImageInput("prod-file", "prod-image", "prod-preview");
+      bindImageInput("edit-file", "edit-image", "edit-preview");
 
       $("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -789,8 +861,8 @@
         const cleaned = sanitizePhone($("admin-wpp-number").value);
         await setDoc(doc(db, "settings", "site"), { whatsappNumber: cleaned, updatedAt: Date.now() }, { merge: true });
         whatsappNumber = cleaned;
-        $("admin-wpp-number").value = cleaned;
-        alert("Número de WhatsApp actualizado.");
+        updateWppStatusUI();
+        showToast("Número de WhatsApp actualizado");
       });
 
       $("area-form").addEventListener("submit", async (e) => {
@@ -803,7 +875,8 @@
           createdAt: Date.now()
         });
         e.target.reset();
-        alert("Servicio / subpágina creado.");
+        updateImagePreview("area-preview", "");
+        showToast("Servicio / subpágina creado");
       });
 
       $("cat-form").addEventListener("submit", async (e) => {
@@ -817,7 +890,8 @@
           createdAt: Date.now()
         });
         e.target.reset();
-        alert("Categoría creada.");
+        updateImagePreview("cat-preview", "");
+        showToast("Categoría creada");
       });
 
       $("prod-form").addEventListener("submit", async (e) => {
@@ -835,8 +909,9 @@
           createdAt: Date.now()
         });
         e.target.reset();
+        updateImagePreview("prod-preview", "");
         syncProdCategories();
-        alert("Producto guardado.");
+        showToast("Producto guardado");
       });
 
       $("edit-form").addEventListener("submit", async (e) => {
@@ -856,13 +931,14 @@
         }
         await updateDoc(doc(db, colName, id), payload);
         closeEditModal();
+        showToast("Cambios guardados");
       });
 
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
         $("login-box").classList.toggle("hidden", !!user);
         $("admin-panel").classList.toggle("hidden", !user);
-        if (user && $("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
+        if (user) updateWppStatusUI();
         if (user && areas.length === 0) {
           DEFAULT_AREAS.forEach((a) => setDoc(doc(db, "areas", a.id), { ...a, createdAt: Date.now() + a.order }, { merge: true }));
         }
@@ -874,7 +950,7 @@
         } else {
           whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
         }
-        if ($("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
+        updateWppStatusUI();
       });
 
       onSnapshot(query(collection(db, "areas"), orderBy("createdAt", "asc")), (snap) => {
@@ -932,7 +1008,7 @@
       <nav id="main-nav" class="hidden lg:flex items-center gap-1"></nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
+        <button id="header-store-btn" onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
         <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
         <!-- Menú desplegable para celular y tablet -->
         <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú"
@@ -949,7 +1025,7 @@
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
+  <main id="main-content" class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
     <!-- PORTADA / INICIO -->
     <section data-view="home" class="space-y-16">
       <div class="hero-glow rounded-3xl border border-zinc-800/90 p-7 sm:p-10 md:p-14 grid lg:grid-cols-12 gap-8 items-center">
@@ -964,13 +1040,13 @@
           <p class="text-zinc-400 text-base md:text-lg max-w-xl leading-relaxed">
             Desarrollamos piezas personalizadas, proyectos electrónicos, tableros industriales y productos listos para entrega. Explora cada área y cotiza directo por WhatsApp.
           </p>
-          <div class="flex flex-wrap gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
             <button onclick="document.getElementById('servicios-section').scrollIntoView({ behavior: 'smooth' })"
-              class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
+              class="w-full sm:w-auto px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
               Explorar servicios
             </button>
             <button onclick="openGeneralWhatsApp()"
-              class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-sm font-medium transition">
+              class="w-full sm:w-auto px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-sm font-medium transition">
               Cotizar por WhatsApp
             </button>
           </div>
@@ -1120,9 +1196,13 @@
         <!-- Configuración de WhatsApp -->
         <form id="wpp-settings-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="space-y-1 flex-1">
-            <h3 class="font-display font-semibold text-base text-white">WhatsApp de cotizaciones</h3>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-display font-semibold text-base text-white">WhatsApp de cotizaciones</h3>
+              <span id="admin-wpp-status" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 tabular-nums"></span>
+              <a id="admin-wpp-test" target="_blank" rel="noopener" class="text-xs text-zinc-300 hover:text-white underline">Probar enlace</a>
+            </div>
             <p class="text-xs text-zinc-400">Ingresa el número con código de país (sin + ni espacios, ej. 593999999999). Se guarda en Firebase para toda la web.</p>
-            <input id="admin-wpp-number" required placeholder="593999999999" class="mt-2 w-full sm:max-w-xs rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm" />
+            <input id="admin-wpp-number" required placeholder="593999999999" class="mt-2 w-full sm:max-w-xs rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm tabular-nums" />
           </div>
           <button class="shrink-0 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
             Guardar WhatsApp
@@ -1158,6 +1238,7 @@
             <input id="area-name" required placeholder="Ej. Diseño CAD" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="area-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="area-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+            <img id="area-preview" alt="Vista previa servicio" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="area-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1170,6 +1251,7 @@
             <input id="cat-name" required placeholder="Ej. Llaveros" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="cat-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="cat-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+            <img id="cat-preview" alt="Vista previa categoría" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="cat-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1182,12 +1264,13 @@
             <select id="prod-category" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"></select>
             <input id="prod-name" required placeholder="Nombre del item" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="prod-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-              <input id="prod-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm" />
+              <input id="prod-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm tabular-nums" />
+              <input id="prod-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm tabular-nums" />
             </div>
             <input id="prod-sku" placeholder="SKU (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+            <img id="prod-preview" alt="Vista previa producto" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
               <input id="prod-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
             </label>
@@ -1228,7 +1311,7 @@
   </footer>
 
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="edit-form" class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-3">
+    <form id="edit-form" class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-3">
       <h3 class="font-display text-lg font-bold">Editar elemento</h3>
       <input id="edit-col" type="hidden" />
       <input id="edit-id" type="hidden" />
@@ -1236,12 +1319,13 @@
       <input id="edit-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       <div id="edit-price-wrap" class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
-          <input id="edit-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-          <input id="edit-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm" />
+          <input id="edit-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm tabular-nums" />
+          <input id="edit-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm tabular-nums" />
         </div>
         <input id="edit-sku" placeholder="SKU" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       </div>
       <input id="edit-image" placeholder="URL de foto" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+      <img id="edit-preview" alt="Vista previa edición" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
       <label class="block text-xs text-zinc-400">Tomar foto o elegir de galería:
         <input id="edit-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
       </label>
@@ -1251,6 +1335,8 @@
       </div>
     </form>
   </div>
+
+  <div id="toast-banner" class="hidden fixed top-20 right-4 z-50 rounded-xl bg-zinc-900/95 border border-zinc-700 px-4 py-2.5 text-xs text-zinc-100 shadow-xl"></div>
 
   <aside id="quote-bar" class="hidden fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-zinc-900/95 border border-zinc-700 p-4 shadow-2xl space-y-3">
     <div class="flex items-center justify-between text-sm font-semibold">
