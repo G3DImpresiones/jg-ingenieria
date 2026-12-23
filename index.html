@@ -37,7 +37,7 @@
       getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const WHATSAPP_NUMBER = "593999999999"; // Reemplaza por tu número real de Cuenca
+    const DEFAULT_WHATSAPP_NUMBER = "593999999999"; // Fallback si aún no guardas uno en el panel Admin
 
     const firebaseConfig = {
       apiKey: "AIzaSyD870YrLFaTV3bfxJHRzQreLYeAMwx6R4s",
@@ -204,6 +204,7 @@
     let products = [...DEFAULT_PRODUCTS];
     let usingDemoCats = true;
     let usingDemoProds = true;
+    let whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
 
     let quoteCart = [];
     let currentUser = null;
@@ -214,6 +215,11 @@
     let activeCatalogMode = "normal"; // "normal" | "mayor" (solo por enlace ?catalogo=mayor)
 
     const $ = (id) => document.getElementById(id);
+
+    function sanitizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      return digits || DEFAULT_WHATSAPP_NUMBER;
+    }
 
     function compressImage(file, maxWidth = 960, quality = 0.76) {
       return new Promise((resolve, reject) => {
@@ -238,7 +244,7 @@
     }
 
     function buildWhatsAppUrl(lines) {
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+      return `https://wa.me/${sanitizePhone(whatsappNumber)}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
     }
 
     function getAreaName(id) {
@@ -382,8 +388,6 @@
       }
     }
 
-    // Siempre muestra SOLO el precio normal al público en la web.
-    // El precio al por mayor se muestra únicamente cuando se abre con el enlace ?catalogo=mayor
     function productCardHTML(p, mode = "normal") {
       const areaName = getAreaName(p.areaId);
       const catName = getCategoryName(p.categoryId);
@@ -481,7 +485,6 @@
         `<div class="col-span-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">No hay productos o trabajos publicados en esta categoría todavía.</div>`;
     }
 
-    // Catálogo SOLO de la Tienda, agrupado por categorías de la Tienda
     function renderStore() {
       const mode = activeCatalogMode === "mayor" ? "mayor" : "normal";
       const badge = $("catalog-mode-badge");
@@ -746,6 +749,7 @@
       renderHome();
       syncAdminSelectors();
       renderAdminCatalogLinks();
+      if ($("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
 
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("catalogo");
@@ -778,6 +782,16 @@
         }
       });
       $("logout-btn").addEventListener("click", () => signOut(auth));
+
+      $("wpp-settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentUser) return alert("Inicia sesión primero.");
+        const cleaned = sanitizePhone($("admin-wpp-number").value);
+        await setDoc(doc(db, "settings", "site"), { whatsappNumber: cleaned, updatedAt: Date.now() }, { merge: true });
+        whatsappNumber = cleaned;
+        $("admin-wpp-number").value = cleaned;
+        alert("Número de WhatsApp actualizado.");
+      });
 
       $("area-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -848,9 +862,19 @@
         currentUser = user;
         $("login-box").classList.toggle("hidden", !!user);
         $("admin-panel").classList.toggle("hidden", !user);
+        if (user && $("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
         if (user && areas.length === 0) {
           DEFAULT_AREAS.forEach((a) => setDoc(doc(db, "areas", a.id), { ...a, createdAt: Date.now() + a.order }, { merge: true }));
         }
+      });
+
+      onSnapshot(doc(db, "settings", "site"), (snap) => {
+        if (snap.exists() && snap.data()?.whatsappNumber) {
+          whatsappNumber = sanitizePhone(snap.data().whatsappNumber);
+        } else {
+          whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
+        }
+        if ($("admin-wpp-number")) $("admin-wpp-number").value = whatsappNumber;
       });
 
       onSnapshot(query(collection(db, "areas"), orderBy("createdAt", "asc")), (snap) => {
@@ -1092,6 +1116,18 @@
           <h2 class="font-display text-2xl md:text-3xl font-bold">Panel Administrador</h2>
           <button id="logout-btn" class="text-sm px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700">Cerrar sesión</button>
         </div>
+
+        <!-- Configuración de WhatsApp -->
+        <form id="wpp-settings-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="space-y-1 flex-1">
+            <h3 class="font-display font-semibold text-base text-white">WhatsApp de cotizaciones</h3>
+            <p class="text-xs text-zinc-400">Ingresa el número con código de país (sin + ni espacios, ej. 593999999999). Se guarda en Firebase para toda la web.</p>
+            <input id="admin-wpp-number" required placeholder="593999999999" class="mt-2 w-full sm:max-w-xs rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-sm" />
+          </div>
+          <button class="shrink-0 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
+            Guardar WhatsApp
+          </button>
+        </form>
 
         <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
           <div>
