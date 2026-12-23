@@ -42,7 +42,7 @@
       getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const DEFAULT_WHATSAPP_NUMBER = "593999999999"; // Fallback si aún no guardas uno en el panel Admin
+    const DEFAULT_WHATSAPP_NUMBER = "593999999999";
     const FALLBACK_IMG = "https://placehold.co/900x675/121215/f4f4f5?text=JG+Ingenieria";
 
     const firebaseConfig = {
@@ -61,28 +61,40 @@
         id: "impresion-3d",
         name: "Impresión 3D",
         description: "Prototipos funcionales, llaveros personalizados, repuestos y piezas a medida con acabados de precisión.",
-        image: "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=1000&q=80",
+        images: [
+          "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=80"
+        ],
         order: 1
       },
       {
         id: "proyectos-electronicos",
         name: "Proyectos electrónicos",
         description: "Diseño de circuitos, sensores, telemetría IoT, PCBs y desarrollo de prototipos electrónicos.",
-        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+        images: [
+          "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=1000&q=80"
+        ],
         order: 2
       },
       {
         id: "automatizacion-industrial",
         name: "Automatización industrial",
         description: "Tableros de control, variadores de frecuencia, programación PLC y optimización de procesos.",
-        image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80",
+        images: [
+          "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=80"
+        ],
         order: 3
       },
       {
         id: "tienda",
         name: "Tienda",
         description: "Componentes, repuestos, accesorios 3D y equipos listos para retiro en Cuenca o envío nacional.",
-        image: "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1000&q=80",
+        images: [
+          "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=1000&q=80"
+        ],
         order: 4
       }
     ];
@@ -93,42 +105,45 @@
         areaId: "impresion-3d",
         name: "Llaveros personalizados",
         description: "Diseños en relieve, con logo de marca, QR o nombres a pedido.",
-        image: "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80"
+        images: [
+          "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=900&q=80"
+        ]
       },
       {
         id: "demo-repuestos-3d",
         areaId: "impresion-3d",
         name: "Repuestos y soportes",
         description: "Engranajes, carcasas y piezas técnicas fabricadas en materiales resistentes.",
-        image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-sensores",
         areaId: "proyectos-electronicos",
         name: "Sensores y monitoreo IoT",
         description: "Control remoto de temperatura, nivel, voltaje y alertas en tiempo real.",
-        image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-tableros",
         areaId: "automatizacion-industrial",
         name: "Tableros de control",
         description: "Armado, cableado estructurado, protecciones y puesta en marcha.",
-        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-accesorios",
         areaId: "tienda",
         name: "Accesorios y gadgets",
         description: "Soportes, organizadores y artículos listos para entrega inmediata.",
-        image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-componentes",
         areaId: "tienda",
         name: "Componentes electrónicos",
         description: "Fuentes, sensores, relés y módulos para proyectos y mantenimiento.",
-        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"]
       }
     ];
 
@@ -142,7 +157,10 @@
         price: "3.50",
         wholesalePrice: "2.20",
         description: "Fabricado en 2 colores con acabado limpio. Descuentos por volumen para empresas y eventos.",
-        image: "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80"
+        images: [
+          "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=900&q=80"
+        ]
       },
       {
         id: "demo-p2",
@@ -153,7 +171,7 @@
         price: "12.00",
         wholesalePrice: "9.00",
         description: "Modelado y fabricación a partir de pieza dañada o plano con medidas exactas.",
-        image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-p3",
@@ -164,7 +182,7 @@
         price: "48.00",
         wholesalePrice: "",
         description: "Lectura remota de sensores industriales con historial y alertas en celular.",
-        image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-p4",
@@ -175,7 +193,7 @@
         price: "",
         wholesalePrice: "",
         description: "Armado con protecciones térmicas, señalización LED y diagrama eléctrico incluido.",
-        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-p5",
@@ -186,7 +204,7 @@
         price: "9.50",
         wholesalePrice: "6.50",
         description: "Base antideslizante ideal para celular o tablet, disponible en negro mate y rojo.",
-        image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"]
       },
       {
         id: "demo-p6",
@@ -197,7 +215,7 @@
         price: "14.00",
         wholesalePrice: "10.50",
         description: "Ideal para tiras LED, cámaras de seguridad y proyectos de automatización.",
-        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+        images: ["https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"]
       }
     ];
 
@@ -218,10 +236,14 @@
     let toastTimer = null;
     let processingImages = 0;
 
+    const draftImages = { area: [], cat: [], prod: [], edit: [] };
+    const carouselState = new Map();
+    let carouselTimer = null;
+
     let activeView = "home";
     let activeAreaId = null;
     let activeCategoryId = null;
-    let activeCatalogMode = "normal"; // "normal" | "mayor" (solo por enlace ?catalogo=mayor)
+    let activeCatalogMode = "normal";
 
     const $ = (id) => document.getElementById(id);
 
@@ -239,7 +261,7 @@
       if (processingImages < 0) processingImages = 0;
       const statusEl = statusId ? $(statusId) : null;
       if (statusEl) {
-        statusEl.textContent = state ? "Procesando foto..." : "";
+        statusEl.textContent = state ? "Procesando foto(s)..." : "";
         statusEl.classList.toggle("hidden", !state);
       }
       if (submitBtn) {
@@ -254,25 +276,57 @@
       return digits || DEFAULT_WHATSAPP_NUMBER;
     }
 
-    function safeImageSrc(src) {
-      const trimmed = (src || "").trim();
-      return trimmed || FALLBACK_IMG;
+    function getItemImages(item) {
+      if (Array.isArray(item?.images) && item.images.length) {
+        return item.images.map((s) => (s || "").trim()).filter(Boolean);
+      }
+      if (item?.image && item.image.trim()) {
+        return [item.image.trim()];
+      }
+      return [FALLBACK_IMG];
     }
 
-    function updateImagePreview(previewId, src) {
-      const img = $(previewId);
-      if (!img) return;
-      const trimmed = (src || "").trim();
-      if (!trimmed) {
-        img.classList.add("hidden");
-        img.removeAttribute("src");
+    function parseUrlList(raw) {
+      return String(raw || "")
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderDraftGallery(key, galleryId, urlInputId) {
+      const wrap = $(galleryId);
+      if (!wrap) return;
+      const list = draftImages[key] || [];
+      if (!list.length) {
+        wrap.innerHTML = `<p class="text-[11px] text-zinc-500">Sin fotos seleccionadas aún.</p>`;
         return;
       }
-      img.src = trimmed;
-      img.classList.remove("hidden");
+      wrap.innerHTML = list.map((src, idx) => `
+        <div class="relative group aspect-[4/3] rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950">
+          <img src="${src}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeDraftImage('${key}', ${idx}, '${galleryId}', '${urlInputId}')"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 text-white text-[11px] flex items-center justify-center hover:bg-red-600">×</button>
+        </div>
+      `).join("");
     }
 
-    function compressImage(file, maxWidth = 960, quality = 0.76) {
+    window.removeDraftImage = (key, index, galleryId, urlInputId) => {
+      draftImages[key].splice(index, 1);
+      const urlInput = $(urlInputId);
+      if (urlInput) {
+        const nonData = draftImages[key].filter((u) => !u.startsWith("data:"));
+        urlInput.value = nonData.join("\n");
+      }
+      renderDraftGallery(key, galleryId, urlInputId);
+    };
+
+    function mergeDraftWithUrls(key, urlInputId) {
+      const typedUrls = parseUrlList($(urlInputId)?.value);
+      const existingData = (draftImages[key] || []).filter((u) => u.startsWith("data:"));
+      return Array.from(new Set([...typedUrls, ...existingData]));
+    }
+
+    function compressImage(file, maxWidth = 820, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -294,6 +348,120 @@
       });
     }
 
+    function carouselHTML(cid, images, alt, aspectClass = "aspect-[4/3]") {
+      const list = images.length ? images : [FALLBACK_IMG];
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      const idx = state.index % list.length;
+      state.index = idx;
+      carouselState.set(cid, state);
+
+      const multi = list.length > 1;
+      return `
+        <div data-carousel-id="${cid}" data-carousel-count="${list.length}"
+          onmouseenter="pauseCarousel('${cid}', true)"
+          onmouseleave="pauseCarousel('${cid}', false)"
+          ontouchstart="handleCarouselTouchStart(event, '${cid}')"
+          ontouchend="handleCarouselTouchEnd(event, '${cid}')"
+          class="relative ${aspectClass} bg-zinc-950 overflow-hidden select-none">
+          <div data-carousel-track class="flex h-full transition-transform duration-500 ease-out" style="transform: translateX(-${idx * 100}%)">
+            ${list.map((src) => `
+              <img src="${src}" alt="${alt}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
+                class="w-full h-full object-cover shrink-0" />
+            `).join("")}
+          </div>
+          ${multi ? `
+            <button type="button" onclick="event.stopPropagation(); moveCarousel('${cid}', -1)" aria-label="Foto anterior"
+              class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-950/75 hover:bg-zinc-950 border border-zinc-700/80 text-white flex items-center justify-center text-sm transition">‹</button>
+            <button type="button" onclick="event.stopPropagation(); moveCarousel('${cid}', 1)" aria-label="Siguiente foto"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-950/75 hover:bg-zinc-950 border border-zinc-700/80 text-white flex items-center justify-center text-sm transition">›</button>
+            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-zinc-950/65 backdrop-blur">
+              ${list.map((_, i) => `
+                <button type="button" onclick="event.stopPropagation(); setCarouselSlide('${cid}', ${i})" aria-label="Ir a foto ${i + 1}"
+                  data-dot="${i}"
+                  class="h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-red-500' : 'w-1.5 bg-zinc-400/70 hover:bg-white'}"></button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function applyCarouselDOM(cid) {
+      const state = carouselState.get(cid);
+      if (!state) return;
+      document.querySelectorAll(`[data-carousel-id="${cid}"]`).forEach((el) => {
+        const count = Number(el.dataset.carouselCount || 1);
+        const idx = ((state.index % count) + count) % count;
+        state.index = idx;
+        const track = el.querySelector("[data-carousel-track]");
+        if (track) track.style.transform = `translateX(-${idx * 100}%)`;
+        el.querySelectorAll("[data-dot]").forEach((dot) => {
+          const dIdx = Number(dot.dataset.dot);
+          dot.className = `h-1.5 rounded-full transition-all ${dIdx === idx ? 'w-4 bg-red-500' : 'w-1.5 bg-zinc-400/70 hover:bg-white'}`;
+        });
+      });
+    }
+
+    window.moveCarousel = (cid, delta) => {
+      const el = document.querySelector(`[data-carousel-id="${cid}"]`);
+      const count = Number(el?.dataset.carouselCount || 1);
+      if (count <= 1) return;
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      state.index = (state.index + delta + count) % count;
+      carouselState.set(cid, state);
+      applyCarouselDOM(cid);
+    };
+
+    window.setCarouselSlide = (cid, index) => {
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      state.index = index;
+      carouselState.set(cid, state);
+      applyCarouselDOM(cid);
+    };
+
+    window.pauseCarousel = (cid, paused) => {
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      state.paused = paused;
+      carouselState.set(cid, state);
+    };
+
+    window.handleCarouselTouchStart = (e, cid) => {
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      state.touchStartX = e.changedTouches?.[0]?.clientX || 0;
+      state.paused = true;
+      carouselState.set(cid, state);
+    };
+
+    window.handleCarouselTouchEnd = (e, cid) => {
+      const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+      const endX = e.changedTouches?.[0]?.clientX || 0;
+      const diff = endX - state.touchStartX;
+      if (Math.abs(diff) > 35) {
+        window.moveCarousel(cid, diff < 0 ? 1 : -1);
+      }
+      state.paused = false;
+      carouselState.set(cid, state);
+    };
+
+    function startAutoCarousels() {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        const visibleIds = new Set();
+        document.querySelectorAll("[data-carousel-id]").forEach((el) => {
+          const count = Number(el.dataset.carouselCount || 1);
+          if (count > 1 && el.offsetParent !== null) {
+            visibleIds.add(el.dataset.carouselId);
+          }
+        });
+        visibleIds.forEach((cid) => {
+          const state = carouselState.get(cid) || { index: 0, paused: false, touchStartX: 0 };
+          if (!state.paused) {
+            window.moveCarousel(cid, 1);
+          }
+        });
+      }, 4200);
+    }
+
     function buildWhatsAppUrl(lines) {
       return `https://wa.me/${sanitizePhone(whatsappNumber)}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
     }
@@ -308,13 +476,8 @@
       }
     }
 
-    function getAreaName(id) {
-      return areas.find((a) => a.id === id)?.name || "";
-    }
-
-    function getCategoryName(id) {
-      return categories.find((c) => c.id === id)?.name || "";
-    }
+    function getAreaName(id) { return areas.find((a) => a.id === id)?.name || ""; }
+    function getCategoryName(id) { return categories.find((c) => c.id === id)?.name || ""; }
 
     function getStoreAreaId() {
       const exact = areas.find((a) => a.id === STORE_AREA_ID);
@@ -323,19 +486,9 @@
       return byName ? byName.id : STORE_AREA_ID;
     }
 
-    function getStoreProducts() {
-      const storeId = getStoreAreaId();
-      return products.filter((p) => p.areaId === storeId);
-    }
-
-    function getStoreCategories() {
-      const storeId = getStoreAreaId();
-      return categories.filter((c) => c.areaId === storeId);
-    }
-
-    function getBaseUrl() {
-      return window.location.origin + window.location.pathname;
-    }
+    function getStoreProducts() { return products.filter((p) => p.areaId === getStoreAreaId()); }
+    function getStoreCategories() { return categories.filter((c) => c.areaId === getStoreAreaId()); }
+    function getBaseUrl() { return window.location.origin + window.location.pathname; }
 
     window.copyCatalogLink = async (mode) => {
       const url = `${getBaseUrl()}?catalogo=${mode}`;
@@ -419,18 +572,18 @@
       if (grid) {
         grid.innerHTML = areas.map((area) => {
           const catCount = categories.filter((c) => c.areaId === area.id).length;
+          const imgs = getItemImages(area);
           return `
-            <button onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null })"
-              class="group text-left rounded-3xl bg-zinc-900/75 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition duration-300 flex flex-col">
-              <div class="aspect-[16/10] bg-zinc-950 overflow-hidden relative">
-                <img src="${safeImageSrc(area.image)}" alt="${area.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
-                  class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent"></div>
-                <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-zinc-950/75 backdrop-blur border border-zinc-700/80 text-[11px] text-zinc-200 font-medium">
+            <article class="group text-left rounded-3xl bg-zinc-900/75 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition duration-300 flex flex-col">
+              <div class="relative">
+                ${carouselHTML("area-" + area.id, imgs, area.name, "aspect-[16/10]")}
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent"></div>
+                <span class="pointer-events-none absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-zinc-950/75 backdrop-blur border border-zinc-700/80 text-[11px] text-zinc-200 font-medium">
                   ${catCount} categoría${catCount === 1 ? "" : "s"}
                 </span>
               </div>
-              <div class="p-6 space-y-2 flex-1 flex flex-col justify-between">
+              <button type="button" onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null })"
+                class="p-6 space-y-2 flex-1 flex flex-col justify-between text-left">
                 <div class="space-y-1.5">
                   <span class="text-[11px] uppercase tracking-wider text-red-400 font-semibold">Servicio especializado</span>
                   <h3 class="font-display text-xl font-bold text-white group-hover:text-red-400 transition line-clamp-1">${area.name}</h3>
@@ -439,16 +592,15 @@
                 <div class="pt-3 text-xs font-medium text-zinc-300 flex items-center gap-1.5">
                   Ver categorías <span class="group-hover:translate-x-1 transition">→</span>
                 </div>
-              </div>
-            </button>
+              </button>
+            </article>
           `;
         }).join("");
       }
 
       const featGrid = $("featured-products-grid");
       if (featGrid) {
-        const featured = products.slice(0, 6);
-        featGrid.innerHTML = featured.map((p) => productCardHTML(p, "normal")).join("");
+        featGrid.innerHTML = products.slice(0, 6).map((p) => productCardHTML(p, "normal", "home")).join("");
       }
 
       const demoBadge = $("demo-banner");
@@ -457,30 +609,24 @@
       }
     }
 
-    function productCardHTML(p, mode = "normal") {
+    function productCardHTML(p, mode = "normal", scope = "card") {
       const areaName = getAreaName(p.areaId);
       const catName = getCategoryName(p.categoryId);
-      const displayPrice = mode === "mayor"
-        ? (p.wholesalePrice || p.price || "")
-        : (p.price || "");
+      const displayPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
       const hasPrice = Boolean(displayPrice);
       const priceLabel = hasPrice ? `$${displayPrice}` : "A cotizar";
       const isMayor = mode === "mayor" && Boolean(p.wholesalePrice);
-      const priceColor = !hasPrice
-        ? "text-zinc-300"
-        : isMayor
-          ? "text-emerald-400"
-          : "text-red-400";
+      const priceColor = !hasPrice ? "text-zinc-300" : isMayor ? "text-emerald-400" : "text-red-400";
       const priceTag = isMayor
         ? `<span class="ml-1.5 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Por mayor</span>`
         : "";
 
+      const imgs = getItemImages(p);
+      const cid = `prod-${scope}-${mode}-${p.id}`;
+
       return `
         <article class="rounded-2xl bg-zinc-900/75 border border-zinc-800/90 hover:border-zinc-700 overflow-hidden flex flex-col transition">
-          <div class="aspect-[4/3] bg-zinc-950 overflow-hidden">
-            <img src="${safeImageSrc(p.image)}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
-              class="w-full h-full object-cover" />
-          </div>
+          ${carouselHTML(cid, imgs, p.name, "aspect-[4/3]")}
           <div class="p-5 flex-1 flex flex-col justify-between gap-4">
             <div>
               <span class="text-[11px] uppercase tracking-wider text-zinc-400 line-clamp-1">
@@ -517,28 +663,26 @@
       const areaCats = categories.filter((c) => c.areaId === area.id);
       $("area-categories-grid").innerHTML = areaCats.map((cat) => {
         const count = products.filter((p) => p.categoryId === cat.id).length;
+        const imgs = getItemImages(cat);
         return `
-          <button onclick="navigateTo('category', { areaId: '${area.id}', categoryId: '${cat.id}' })"
-            class="group text-left rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition">
-            <div class="aspect-[4/3] bg-zinc-950 overflow-hidden">
-              <img src="${safeImageSrc(cat.image)}" alt="${cat.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"
-                class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
-            </div>
-            <div class="p-5">
+          <article class="group text-left rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition flex flex-col">
+            ${carouselHTML("cat-" + cat.id, imgs, cat.name, "aspect-[4/3]")}
+            <button type="button" onclick="navigateTo('category', { areaId: '${area.id}', categoryId: '${cat.id}' })"
+              class="p-5 text-left flex-1">
               <div class="flex items-center justify-between text-xs text-zinc-400">
                 <span class="text-red-400 uppercase tracking-wider text-[10px] font-semibold">Categoría</span>
                 <span>${count} item${count === 1 ? "" : "s"}</span>
               </div>
               <h3 class="font-display font-bold text-white text-lg mt-1 line-clamp-1">${cat.name}</h3>
               <p class="text-sm text-zinc-400 mt-1 line-clamp-2">${cat.description || ""}</p>
-            </div>
-          </button>
+            </button>
+          </article>
         `;
       }).join("") || `<div class="col-span-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">Aún no hay categorías en ${area.name}. Crea una desde [ ADMIN ].</div>`;
 
       const directItems = products.filter((p) => p.areaId === area.id && !p.categoryId);
       $("area-direct-wrap").classList.toggle("hidden", directItems.length === 0);
-      $("area-direct-grid").innerHTML = directItems.map((p) => productCardHTML(p, "normal")).join("");
+      $("area-direct-grid").innerHTML = directItems.map((p) => productCardHTML(p, "normal", "area")).join("");
     }
 
     function renderCategoryPage() {
@@ -555,16 +699,14 @@
       $("cat-desc").textContent = cat?.description || "";
 
       const items = products.filter((p) => p.categoryId === activeCategoryId);
-      $("cat-products").innerHTML = items.map((p) => productCardHTML(p, "normal")).join("") ||
+      $("cat-products").innerHTML = items.map((p) => productCardHTML(p, "normal", "cat")).join("") ||
         `<div class="col-span-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">No hay productos o trabajos publicados en esta categoría todavía.</div>`;
     }
 
     function renderStore() {
       const mode = activeCatalogMode === "mayor" ? "mayor" : "normal";
       const badge = $("catalog-mode-badge");
-      if (badge) {
-        badge.classList.toggle("hidden", mode !== "mayor");
-      }
+      if (badge) badge.classList.toggle("hidden", mode !== "mayor");
       $("store-heading").textContent = mode === "mayor"
         ? "Catálogo Tienda — Precio al por mayor"
         : "Catálogo Tienda";
@@ -622,7 +764,7 @@
             <span class="text-xs text-zinc-400 tabular-nums">${g.items.length} producto${g.items.length === 1 ? "" : "s"}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            ${g.items.map((p) => productCardHTML(p, mode)).join("")}
+            ${g.items.map((p) => productCardHTML(p, mode, "store")).join("")}
           </div>
         </div>
       `).join("");
@@ -662,10 +804,7 @@
       renderQuoteBar();
     };
 
-    window.clearQuote = () => {
-      quoteCart = [];
-      renderQuoteBar();
-    };
+    window.clearQuote = () => { quoteCart = []; renderQuoteBar(); };
 
     window.sendQuoteCart = () => {
       if (!quoteCart.length) return;
@@ -699,20 +838,10 @@
 
     function syncAdminSelectors() {
       const areaOptions = areas.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
-
       const catArea = $("cat-area");
-      if (catArea) {
-        const cur = catArea.value;
-        catArea.innerHTML = areaOptions;
-        if (cur) catArea.value = cur;
-      }
-
+      if (catArea) { const cur = catArea.value; catArea.innerHTML = areaOptions; if (cur) catArea.value = cur; }
       const prodArea = $("prod-area");
-      if (prodArea) {
-        const cur = prodArea.value;
-        prodArea.innerHTML = areaOptions;
-        if (cur) prodArea.value = cur;
-      }
+      if (prodArea) { const cur = prodArea.value; prodArea.innerHTML = areaOptions; if (cur) prodArea.value = cur; }
       syncProdCategories();
     }
 
@@ -736,58 +865,67 @@
     function renderAdminLists() {
       renderAdminCatalogLinks();
 
-      $("admin-areas-list").innerHTML = areas.map((a) => `
-        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${safeImageSrc(a.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
-            <div class="min-w-0">
-              <div class="text-sm font-medium truncate">${a.name}</div>
-              <div class="text-xs text-zinc-400 truncate">${a.description || ""}</div>
-            </div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="editItemModal('areas','${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
-            <button onclick="deleteItem('areas','${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
-          </div>
-        </div>
-      `).join("");
-
-      const realCats = usingDemoCats ? [] : categories;
-      $("admin-cats-list").innerHTML = realCats.map((c) => `
-        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${safeImageSrc(c.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
-            <div class="min-w-0">
-              <div class="text-sm font-medium truncate">${c.name}</div>
-              <div class="text-xs text-zinc-400">${getAreaName(c.areaId)}</div>
-            </div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="editItemModal('categories','${c.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
-            <button onclick="deleteItem('categories','${c.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
-          </div>
-        </div>
-      `).join("") || `<p class="text-xs text-zinc-500">En portada se muestran categorías de ejemplo. Crea la primera para reemplazarlas.</p>`;
-
-      const realProds = usingDemoProds ? [] : products;
-      $("admin-prods-list").innerHTML = realProds.map((p) => `
-        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${safeImageSrc(p.image)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
-            <div class="min-w-0">
-              <div class="text-sm font-medium truncate">${p.name}</div>
-              <div class="text-xs text-zinc-400 tabular-nums">
-                ${[getAreaName(p.areaId), getCategoryName(p.categoryId)].filter(Boolean).join(" / ")}
-                ${p.price ? ` · Normal $${p.price}` : ""}${p.wholesalePrice ? ` · Mayor $${p.wholesalePrice}` : ""}
+      $("admin-areas-list").innerHTML = areas.map((a) => {
+        const imgs = getItemImages(a);
+        return `
+          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${imgs[0]}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate">${a.name} <span class="text-[11px] text-zinc-400">(${imgs.length} foto${imgs.length === 1 ? "" : "s"})</span></div>
+                <div class="text-xs text-zinc-400 truncate">${a.description || ""}</div>
               </div>
             </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="editItemModal('areas','${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
+              <button onclick="deleteItem('areas','${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
+            </div>
           </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="editItemModal('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
-            <button onclick="deleteItem('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
+        `;
+      }).join("");
+
+      const realCats = usingDemoCats ? [] : categories;
+      $("admin-cats-list").innerHTML = realCats.map((c) => {
+        const imgs = getItemImages(c);
+        return `
+          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${imgs[0]}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate">${c.name} <span class="text-[11px] text-zinc-400">(${imgs.length} foto${imgs.length === 1 ? "" : "s"})</span></div>
+                <div class="text-xs text-zinc-400">${getAreaName(c.areaId)}</div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="editItemModal('categories','${c.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
+              <button onclick="deleteItem('categories','${c.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
+            </div>
           </div>
-        </div>
-      `).join("") || `<p class="text-xs text-zinc-500">En portada se muestran productos de ejemplo. Guarda el primero para reemplazarlos.</p>`;
+        `;
+      }).join("") || `<p class="text-xs text-zinc-500">En portada se muestran categorías de ejemplo. Crea la primera para reemplazarlas.</p>`;
+
+      const realProds = usingDemoProds ? [] : products;
+      $("admin-prods-list").innerHTML = realProds.map((p) => {
+        const imgs = getItemImages(p);
+        return `
+          <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${imgs[0]}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate">${p.name} <span class="text-[11px] text-zinc-400">(${imgs.length} foto${imgs.length === 1 ? "" : "s"})</span></div>
+                <div class="text-xs text-zinc-400 tabular-nums">
+                  ${[getAreaName(p.areaId), getCategoryName(p.categoryId)].filter(Boolean).join(" / ")}
+                  ${p.price ? ` · Normal $${p.price}` : ""}${p.wholesalePrice ? ` · Mayor $${p.wholesalePrice}` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="editItemModal('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Editar</button>
+              <button onclick="deleteItem('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p class="text-xs text-zinc-500">En portada se muestran productos de ejemplo. Guarda el primero para reemplazarlos.</p>`;
     }
 
     window.editItemModal = (colName, id) => {
@@ -796,22 +934,23 @@
       const item = pool.find((x) => x.id === id);
       if (!item) return;
 
+      const imgs = getItemImages(item);
+      draftImages.edit = [...imgs];
+
       $("edit-col").value = colName;
       $("edit-id").value = id;
       $("edit-name").value = item.name || "";
       $("edit-desc").value = item.description || "";
-      $("edit-image").value = item.image || "";
       $("edit-price-wrap").classList.toggle("hidden", colName !== "products");
       $("edit-price").value = item.price || "";
       $("edit-wholesale-price").value = item.wholesalePrice || "";
       $("edit-sku").value = item.sku || "";
-      updateImagePreview("edit-preview", item.image || "");
+      $("edit-image").value = imgs.filter((u) => !u.startsWith("data:")).join("\n");
+      renderDraftGallery("edit", "edit-gallery", "edit-image");
       $("edit-modal").classList.remove("hidden");
     };
 
-    window.closeEditModal = () => {
-      $("edit-modal").classList.add("hidden");
-    };
+    window.closeEditModal = () => $("edit-modal").classList.add("hidden");
 
     window.deleteItem = async (colName, id) => {
       if (!currentUser) return alert("Inicia sesión primero.");
@@ -824,7 +963,7 @@
       if (seededDefaults || !currentUser || snap.size > 0) return;
       seededDefaults = true;
       for (const a of DEFAULT_AREAS) {
-        await setDoc(doc(db, "areas", a.id), { ...a, createdAt: Date.now() + a.order });
+        await setDoc(doc(db, "areas", a.id), { ...a, image: a.images[0], createdAt: Date.now() + a.order });
       }
     }
 
@@ -834,6 +973,12 @@
       syncAdminSelectors();
       renderAdminCatalogLinks();
       updateWppStatusUI();
+      startAutoCarousels();
+
+      renderDraftGallery("area", "area-gallery", "area-image");
+      renderDraftGallery("cat", "cat-gallery", "cat-image");
+      renderDraftGallery("prod", "prod-gallery", "prod-image");
+      renderDraftGallery("edit", "edit-gallery", "edit-image");
 
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("catalogo");
@@ -842,45 +987,48 @@
       }
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          toggleMobileMenu(true);
-          closeEditModal();
-        }
+        if (e.key === "Escape") { toggleMobileMenu(true); closeEditModal(); }
       });
 
       document.addEventListener("click", (e) => {
         const header = document.querySelector("header");
-        if (header && !header.contains(e.target)) {
-          toggleMobileMenu(true);
-        }
+        if (header && !header.contains(e.target)) toggleMobileMenu(true);
       });
 
       $("prod-area").addEventListener("change", syncProdCategories);
       $("store-search").addEventListener("input", renderStore);
       $("store-cat-filter").addEventListener("change", renderStore);
 
-      const bindImageInput = (fileId, targetId, previewId, statusId, formId) => {
+      const bindMultiImageInput = (key, fileId, urlId, galleryId, statusId, formId) => {
         const submitBtn = formId ? $(formId)?.querySelector("button[type='submit'], button:not([type])") : null;
         $(fileId).addEventListener("change", async (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
           setImageProcessing(true, statusId, submitBtn);
           try {
-            const compressed = await compressImage(f);
-            $(targetId).value = compressed;
-            if (previewId) updateImagePreview(previewId, compressed);
+            for (const f of files.slice(0, 6)) {
+              const compressed = await compressImage(f);
+              draftImages[key].push(compressed);
+            }
+            renderDraftGallery(key, galleryId, urlId);
+            showToast(`${files.length} foto${files.length === 1 ? "" : "s"} agregada${files.length === 1 ? "" : "s"}`);
           } finally {
             setImageProcessing(false, statusId, submitBtn);
+            e.target.value = "";
           }
         });
-        $(targetId).addEventListener("input", (e) => {
-          if (previewId) updateImagePreview(previewId, e.target.value);
+        $(urlId).addEventListener("input", () => {
+          const typedUrls = parseUrlList($(urlId).value);
+          const dataUrls = (draftImages[key] || []).filter((u) => u.startsWith("data:"));
+          draftImages[key] = [...typedUrls, ...dataUrls];
+          renderDraftGallery(key, galleryId, urlId);
         });
       };
-      bindImageInput("area-file", "area-image", "area-preview", "area-img-status", "area-form");
-      bindImageInput("cat-file", "cat-image", "cat-preview", "cat-img-status", "cat-form");
-      bindImageInput("prod-file", "prod-image", "prod-preview", "prod-img-status", "prod-form");
-      bindImageInput("edit-file", "edit-image", "edit-preview", "edit-img-status", "edit-form");
+
+      bindMultiImageInput("area", "area-file", "area-image", "area-gallery", "area-img-status", "area-form");
+      bindMultiImageInput("cat", "cat-file", "cat-image", "cat-gallery", "cat-img-status", "cat-form");
+      bindMultiImageInput("prod", "prod-file", "prod-image", "prod-gallery", "prod-img-status", "prod-form");
+      bindMultiImageInput("edit", "edit-file", "edit-image", "edit-gallery", "edit-img-status", "edit-form");
 
       $("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -905,35 +1053,42 @@
       $("area-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentUser) return alert("Inicia sesión primero.");
+        const imgs = mergeDraftWithUrls("area", "area-image");
         await addDoc(collection(db, "areas"), {
           name: $("area-name").value.trim(),
           description: $("area-desc-input").value.trim(),
-          image: $("area-image").value.trim(),
+          images: imgs,
+          image: imgs[0] || "",
           createdAt: Date.now()
         });
         e.target.reset();
-        updateImagePreview("area-preview", "");
+        draftImages.area = [];
+        renderDraftGallery("area", "area-gallery", "area-image");
         showToast("Servicio / subpágina creado");
       });
 
       $("cat-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentUser) return alert("Inicia sesión primero.");
+        const imgs = mergeDraftWithUrls("cat", "cat-image");
         await addDoc(collection(db, "categories"), {
           areaId: $("cat-area").value,
           name: $("cat-name").value.trim(),
           description: $("cat-desc-input").value.trim(),
-          image: $("cat-image").value.trim(),
+          images: imgs,
+          image: imgs[0] || "",
           createdAt: Date.now()
         });
         e.target.reset();
-        updateImagePreview("cat-preview", "");
+        draftImages.cat = [];
+        renderDraftGallery("cat", "cat-gallery", "cat-image");
         showToast("Categoría creada");
       });
 
       $("prod-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentUser) return alert("Inicia sesión primero.");
+        const imgs = mergeDraftWithUrls("prod", "prod-image");
         await addDoc(collection(db, "products"), {
           areaId: $("prod-area").value,
           categoryId: $("prod-category").value || null,
@@ -942,11 +1097,13 @@
           price: $("prod-price").value.trim(),
           wholesalePrice: $("prod-wholesale-price").value.trim(),
           description: $("prod-desc").value.trim(),
-          image: $("prod-image").value.trim(),
+          images: imgs,
+          image: imgs[0] || "",
           createdAt: Date.now()
         });
         e.target.reset();
-        updateImagePreview("prod-preview", "");
+        draftImages.prod = [];
+        renderDraftGallery("prod", "prod-gallery", "prod-image");
         syncProdCategories();
         showToast("Producto guardado");
       });
@@ -956,10 +1113,12 @@
         if (!currentUser) return alert("Inicia sesión primero.");
         const colName = $("edit-col").value;
         const id = $("edit-id").value;
+        const imgs = mergeDraftWithUrls("edit", "edit-image");
         const payload = {
           name: $("edit-name").value.trim(),
           description: $("edit-desc").value.trim(),
-          image: $("edit-image").value.trim()
+          images: imgs,
+          image: imgs[0] || ""
         };
         if (colName === "products") {
           payload.price = $("edit-price").value.trim();
@@ -977,16 +1136,14 @@
         $("admin-panel").classList.toggle("hidden", !user);
         if (user) updateWppStatusUI();
         if (user && areas.length === 0) {
-          DEFAULT_AREAS.forEach((a) => setDoc(doc(db, "areas", a.id), { ...a, createdAt: Date.now() + a.order }, { merge: true }));
+          DEFAULT_AREAS.forEach((a) => setDoc(doc(db, "areas", a.id), { ...a, image: a.images[0], createdAt: Date.now() + a.order }, { merge: true }));
         }
       });
 
       onSnapshot(doc(db, "settings", "site"), (snap) => {
-        if (snap.exists() && snap.data()?.whatsappNumber) {
-          whatsappNumber = sanitizePhone(snap.data().whatsappNumber);
-        } else {
-          whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
-        }
+        whatsappNumber = snap.exists() && snap.data()?.whatsappNumber
+          ? sanitizePhone(snap.data().whatsappNumber)
+          : DEFAULT_WHATSAPP_NUMBER;
         updateWppStatusUI();
       });
 
@@ -1041,13 +1198,11 @@
         <span>JG <span class="text-red-500">Ingeniería</span></span>
       </button>
 
-      <!-- Menú horizontal solo para PC / laptop -->
       <nav id="main-nav" class="hidden lg:flex items-center gap-1"></nav>
 
       <div class="flex items-center gap-2 shrink-0">
         <button id="header-store-btn" onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
         <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
-        <!-- Menú desplegable para celular y tablet -->
         <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú"
           class="lg:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1063,7 +1218,6 @@
   </header>
 
   <main id="main-content" class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
-    <!-- PORTADA / INICIO -->
     <section data-view="home" class="space-y-16">
       <div class="hero-glow rounded-3xl border border-zinc-800/90 p-7 sm:p-10 md:p-14 grid lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-6">
@@ -1171,7 +1325,6 @@
       </div>
     </section>
 
-    <!-- SUBPÁGINA DE SERVICIO / ÁREA -->
     <section data-view="area" class="hidden space-y-8">
       <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="text-sm text-zinc-400 hover:text-white">← Volver a servicios</button>
       <div class="space-y-2">
@@ -1185,7 +1338,6 @@
       </div>
     </section>
 
-    <!-- SUBPÁGINA DE CATEGORÍA -->
     <section data-view="category" class="hidden space-y-8">
       <div id="cat-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap items-center gap-2"></div>
       <div class="space-y-2">
@@ -1195,7 +1347,6 @@
       <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- CATÁLOGO DE TIENDA (SOLO TIENDA, AGRUPADO POR CATEGORÍA) -->
     <section id="store-view" data-view="store" class="hidden space-y-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-1.5">
@@ -1216,7 +1367,6 @@
       <div id="store-sections" class="space-y-12"></div>
     </section>
 
-    <!-- PANEL ADMINISTRADOR -->
     <section data-view="admin" class="hidden max-w-5xl mx-auto space-y-8">
       <div id="login-box" class="rounded-3xl bg-zinc-900 border border-zinc-800 p-7 max-w-md mx-auto space-y-4">
         <h2 class="font-display text-2xl font-bold">Acceso Administrador</h2>
@@ -1233,7 +1383,6 @@
           <button id="logout-btn" class="text-sm px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700">Cerrar sesión</button>
         </div>
 
-        <!-- Configuración de WhatsApp -->
         <form id="wpp-settings-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="space-y-1 flex-1">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -1277,11 +1426,11 @@
             <h3 class="font-display font-semibold text-base">1. Nuevo Servicio / Subpágina</h3>
             <input id="area-name" required placeholder="Ej. Diseño CAD" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="area-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <input id="area-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <img id="area-preview" alt="Vista previa servicio" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <textarea id="area-image" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
+            <div id="area-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="area-img-status" class="hidden text-xs text-amber-300"></div>
-            <label class="block text-xs text-zinc-400">Cámara o galería:
-              <input id="area-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
+            <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
+              <input id="area-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white py-2 text-sm font-medium">Crear servicio</button>
           </form>
@@ -1291,11 +1440,11 @@
             <select id="cat-area" required class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"></select>
             <input id="cat-name" required placeholder="Ej. Llaveros" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="cat-desc-input" placeholder="Descripción corta" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <input id="cat-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <img id="cat-preview" alt="Vista previa categoría" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <textarea id="cat-image" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
+            <div id="cat-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="cat-img-status" class="hidden text-xs text-amber-300"></div>
-            <label class="block text-xs text-zinc-400">Cámara o galería:
-              <input id="cat-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
+            <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
+              <input id="cat-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white py-2 text-sm font-medium">Crear categoría</button>
           </form>
@@ -1311,11 +1460,11 @@
             </div>
             <input id="prod-sku" placeholder="SKU (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <input id="prod-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <img id="prod-preview" alt="Vista previa producto" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+            <textarea id="prod-image" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
+            <div id="prod-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="prod-img-status" class="hidden text-xs text-amber-300"></div>
-            <label class="block text-xs text-zinc-400">Cámara o galería:
-              <input id="prod-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
+            <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
+              <input id="prod-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white py-2 text-sm font-medium">Guardar item</button>
           </form>
@@ -1367,11 +1516,11 @@
         </div>
         <input id="edit-sku" placeholder="SKU" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       </div>
-      <input id="edit-image" placeholder="URL de foto" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-      <img id="edit-preview" alt="Vista previa edición" onerror="this.classList.add('hidden')" class="hidden w-full aspect-[4/3] object-cover rounded-xl border border-zinc-800" />
+      <textarea id="edit-image" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
+      <div id="edit-gallery" class="grid grid-cols-3 gap-2"></div>
       <div id="edit-img-status" class="hidden text-xs text-amber-300"></div>
-      <label class="block text-xs text-zinc-400">Tomar foto o elegir de galería:
-        <input id="edit-file" type="file" accept="image/*" capture="environment" class="mt-1 block w-full text-xs" />
+      <label class="block text-xs text-zinc-400">Agregar fotos (cámara o galería):
+        <input id="edit-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
       </label>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeEditModal()" class="flex-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 py-2 text-sm">Cancelar</button>
