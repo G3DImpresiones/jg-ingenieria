@@ -284,6 +284,13 @@
       window.open(buildWhatsAppUrl(["Hola JG Ingeniería, me gustaría solicitar información y una cotización."]), "_blank");
     };
 
+    window.toggleMobileMenu = (forceClose = false) => {
+      const menu = $("mobile-menu");
+      if (!menu) return;
+      if (forceClose) menu.classList.add("hidden");
+      else menu.classList.toggle("hidden");
+    };
+
     window.navigateTo = (view, opts = {}) => {
       if (opts.areaId !== undefined) activeAreaId = opts.areaId;
       if (opts.categoryId !== undefined) activeCategoryId = opts.categoryId;
@@ -293,6 +300,7 @@
         el.classList.toggle("hidden", el.dataset.view !== view);
       });
 
+      toggleMobileMenu(true);
       renderNav();
       if (view === "area") renderAreaPage();
       if (view === "category") renderCategoryPage();
@@ -302,17 +310,33 @@
 
     function renderNav() {
       const nav = $("main-nav");
-      if (!nav) return;
-      const inArea = !document.querySelector("[data-view='area']").classList.contains("hidden");
-      nav.innerHTML = areas.map((a) => {
-        const isActive = activeAreaId === a.id && inArea;
-        return `
-          <button onclick="navigateTo('area', { areaId: '${a.id}', categoryId: null })"
-            class="px-3 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition ${isActive ? 'bg-zinc-100 text-zinc-950 font-medium' : 'text-zinc-300 hover:text-white hover:bg-zinc-900'}">
-            ${a.name}
-          </button>
-        `;
-      }).join("");
+      const mobileNav = $("mobile-nav");
+      const areaView = document.querySelector("[data-view='area']");
+      const inArea = areaView ? !areaView.classList.contains("hidden") : false;
+
+      if (nav) {
+        nav.innerHTML = areas.map((a) => {
+          const isActive = activeAreaId === a.id && inArea;
+          return `
+            <button onclick="navigateTo('area', { areaId: '${a.id}', categoryId: null })"
+              class="px-3 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition ${isActive ? 'bg-zinc-100 text-zinc-950 font-medium' : 'text-zinc-300 hover:text-white hover:bg-zinc-900'}">
+              ${a.name}
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (mobileNav) {
+        mobileNav.innerHTML = areas.map((a) => {
+          const isActive = activeAreaId === a.id && inArea;
+          return `
+            <button onclick="navigateTo('area', { areaId: '${a.id}', categoryId: null }); toggleMobileMenu(true);"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm transition ${isActive ? 'bg-zinc-100 text-zinc-950 font-semibold' : 'text-zinc-200 hover:bg-zinc-900'}">
+              ${a.name}
+            </button>
+          `;
+        }).join("");
+      }
     }
 
     function renderHome() {
@@ -496,7 +520,6 @@
         return;
       }
 
-      // Agrupar por categoría
       const groups = [];
       storeCats.forEach((c) => {
         const itemsInCat = storeItems.filter((p) => p.categoryId === c.id);
@@ -724,7 +747,6 @@
       syncAdminSelectors();
       renderAdminCatalogLinks();
 
-      // Abrir directo el catálogo si llega con ?catalogo=normal o ?catalogo=mayor
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("catalogo");
       if (catParam === "mayor" || catParam === "normal") {
@@ -881,11 +903,25 @@
         <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
         <span>JG <span class="text-red-500">Ingeniería</span></span>
       </button>
-      <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></nav>
+
+      <!-- Menú horizontal solo para PC / laptop -->
+      <nav id="main-nav" class="hidden lg:flex items-center gap-1"></nav>
+
       <div class="flex items-center gap-2 shrink-0">
         <button onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
         <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
+        <!-- Menú desplegable para celular y tablet -->
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú"
+          class="lg:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-md">
+      <nav id="mobile-nav" class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1.5"></nav>
     </div>
   </header>
 
@@ -1057,7 +1093,6 @@
           <button id="logout-btn" class="text-sm px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700">Cerrar sesión</button>
         </div>
 
-        <!-- Enlaces de Catálogo de Tienda (Normal y Por Mayor) -->
         <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
           <div>
             <h3 class="font-display font-semibold text-base text-white">Enlaces de Catálogo (solo Tienda)</h3>
