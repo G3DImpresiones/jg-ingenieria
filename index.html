@@ -48,7 +48,8 @@
       appId: "1:343287323004:web:d69312e063a73dac962cf9"
     };
 
-    // Datos precargados de demostración (se reemplazan automáticamente cuando creas los tuyos en Firebase)
+    const STORE_AREA_ID = "tienda";
+
     const DEFAULT_AREAS = [
       {
         id: "impresion-3d",
@@ -115,6 +116,13 @@
         name: "Accesorios y gadgets",
         description: "Soportes, organizadores y artículos listos para entrega inmediata.",
         image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-componentes",
+        areaId: "tienda",
+        name: "Componentes electrónicos",
+        description: "Fuentes, sensores, relés y módulos para proyectos y mantenimiento.",
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
       }
     ];
 
@@ -126,6 +134,7 @@
         sku: "JG-3D-001",
         name: "Llavero corporativo con relieve",
         price: "3.50",
+        wholesalePrice: "2.20",
         description: "Fabricado en 2 colores con acabado limpio. Descuentos por volumen para empresas y eventos.",
         image: "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80"
       },
@@ -136,6 +145,7 @@
         sku: "JG-3D-014",
         name: "Soporte técnico a medida",
         price: "12.00",
+        wholesalePrice: "9.00",
         description: "Modelado y fabricación a partir de pieza dañada o plano con medidas exactas.",
         image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"
       },
@@ -146,6 +156,7 @@
         sku: "JG-EL-008",
         name: "Módulo de monitoreo WiFi",
         price: "48.00",
+        wholesalePrice: "",
         description: "Lectura remota de sensores industriales con historial y alertas en celular.",
         image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"
       },
@@ -156,6 +167,7 @@
         sku: "JG-AU-021",
         name: "Tablero de arranque estrella-triángulo",
         price: "",
+        wholesalePrice: "",
         description: "Armado con protecciones térmicas, señalización LED y diagrama eléctrico incluido.",
         image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"
       },
@@ -166,18 +178,20 @@
         sku: "JG-TI-005",
         name: "Soporte ajustable de escritorio",
         price: "9.50",
+        wholesalePrice: "6.50",
         description: "Base antideslizante ideal para celular o tablet, disponible en negro mate y rojo.",
         image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
       },
       {
         id: "demo-p6",
-        areaId: "impresion-3d",
-        categoryId: "demo-llaveros",
-        sku: "JG-3D-009",
-        name: "Llavero con código QR / NFC",
-        price: "5.00",
-        description: "Ideal para compartir tu menú, catálogo, contacto o redes al instante.",
-        image: "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=900&q=80"
+        areaId: "tienda",
+        categoryId: "demo-componentes",
+        sku: "JG-TI-012",
+        name: "Fuente conmutada 12V 5A",
+        price: "14.00",
+        wholesalePrice: "10.50",
+        description: "Ideal para tiras LED, cámaras de seguridad y proyectos de automatización.",
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
       }
     ];
 
@@ -197,6 +211,7 @@
 
     let activeAreaId = null;
     let activeCategoryId = null;
+    let activeCatalogMode = "normal"; // "normal" | "mayor" (solo por enlace ?catalogo=mayor)
 
     const $ = (id) => document.getElementById(id);
 
@@ -234,6 +249,37 @@
       return categories.find((c) => c.id === id)?.name || "";
     }
 
+    function getStoreAreaId() {
+      const exact = areas.find((a) => a.id === STORE_AREA_ID);
+      if (exact) return exact.id;
+      const byName = areas.find((a) => (a.name || "").toLowerCase().includes("tienda"));
+      return byName ? byName.id : STORE_AREA_ID;
+    }
+
+    function getStoreProducts() {
+      const storeId = getStoreAreaId();
+      return products.filter((p) => p.areaId === storeId);
+    }
+
+    function getStoreCategories() {
+      const storeId = getStoreAreaId();
+      return categories.filter((c) => c.areaId === storeId);
+    }
+
+    function getBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    window.copyCatalogLink = async (mode) => {
+      const url = `${getBaseUrl()}?catalogo=${mode}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert(`Enlace copiado:\n${url}`);
+      } catch {
+        prompt("Copia este enlace:", url);
+      }
+    };
+
     window.openGeneralWhatsApp = () => {
       window.open(buildWhatsAppUrl(["Hola JG Ingeniería, me gustaría solicitar información y una cotización."]), "_blank");
     };
@@ -241,6 +287,7 @@
     window.navigateTo = (view, opts = {}) => {
       if (opts.areaId !== undefined) activeAreaId = opts.areaId;
       if (opts.categoryId !== undefined) activeCategoryId = opts.categoryId;
+      if (opts.catalogMode !== undefined) activeCatalogMode = opts.catalogMode;
 
       document.querySelectorAll("[data-view]").forEach((el) => {
         el.classList.toggle("hidden", el.dataset.view !== view);
@@ -302,7 +349,7 @@
       const featGrid = $("featured-products-grid");
       if (featGrid) {
         const featured = products.slice(0, 6);
-        featGrid.innerHTML = featured.map(productCardHTML).join("");
+        featGrid.innerHTML = featured.map((p) => productCardHTML(p, "normal")).join("");
       }
 
       const demoBadge = $("demo-banner");
@@ -311,9 +358,21 @@
       }
     }
 
-    function productCardHTML(p) {
+    // Siempre muestra SOLO el precio normal al público en la web.
+    // El precio al por mayor se muestra únicamente cuando se abre con el enlace ?catalogo=mayor
+    function productCardHTML(p, mode = "normal") {
       const areaName = getAreaName(p.areaId);
       const catName = getCategoryName(p.categoryId);
+      const displayPrice = mode === "mayor"
+        ? (p.wholesalePrice || p.price || "")
+        : (p.price || "");
+      const priceLabel = displayPrice
+        ? `$${displayPrice}`
+        : "A cotizar";
+      const priceTag = mode === "mayor" && p.wholesalePrice
+        ? `<span class="ml-1.5 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Por mayor</span>`
+        : "";
+
       return `
         <article class="rounded-2xl bg-zinc-900/75 border border-zinc-800/90 hover:border-zinc-700 overflow-hidden flex flex-col transition">
           <div class="aspect-[16/10] bg-zinc-950 overflow-hidden">
@@ -330,12 +389,14 @@
             </div>
             <div class="space-y-2.5 pt-3 border-t border-zinc-800/80">
               <div class="flex items-center justify-between">
-                <span class="text-red-400 font-semibold text-sm">${p.price ? "$" + p.price : "A cotizar"}</span>
-                <button onclick="addToQuote('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">
+                <div class="flex items-center">
+                  <span class="text-red-400 font-semibold text-sm">${priceLabel}</span>${priceTag}
+                </div>
+                <button onclick="addToQuote('${p.id}', '${mode}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">
                   + Cotización
                 </button>
               </div>
-              <button onclick="quoteSingleProduct('${p.id}')"
+              <button onclick="quoteSingleProduct('${p.id}', '${mode}')"
                 class="w-full text-xs py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-medium transition">
                 Cotizar por WhatsApp
               </button>
@@ -375,7 +436,7 @@
 
       const directItems = products.filter((p) => p.areaId === area.id && !p.categoryId);
       $("area-direct-wrap").classList.toggle("hidden", directItems.length === 0);
-      $("area-direct-grid").innerHTML = directItems.map(productCardHTML).join("");
+      $("area-direct-grid").innerHTML = directItems.map((p) => productCardHTML(p, "normal")).join("");
     }
 
     function renderCategoryPage() {
@@ -392,49 +453,103 @@
       $("cat-desc").textContent = cat?.description || "";
 
       const items = products.filter((p) => p.categoryId === activeCategoryId);
-      $("cat-products").innerHTML = items.map(productCardHTML).join("") ||
+      $("cat-products").innerHTML = items.map((p) => productCardHTML(p, "normal")).join("") ||
         `<div class="col-span-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">No hay productos o trabajos publicados en esta categoría todavía.</div>`;
     }
 
+    // Catálogo SOLO de la Tienda, agrupado por categorías de la Tienda
     function renderStore() {
+      const mode = activeCatalogMode === "mayor" ? "mayor" : "normal";
+      const badge = $("catalog-mode-badge");
+      if (badge) {
+        badge.classList.toggle("hidden", mode !== "mayor");
+      }
+      $("store-heading").textContent = mode === "mayor"
+        ? "Catálogo Tienda — Precio al por mayor"
+        : "Catálogo Tienda";
+
       const q = ($("store-search")?.value || "").trim().toLowerCase();
-      const areaFilter = $("store-area-filter")?.value || "";
-      const items = products.filter((p) => {
-        if (areaFilter && p.areaId !== areaFilter) return false;
+      const catFilter = $("store-cat-filter")?.value || "";
+
+      const storeCats = getStoreCategories();
+      const catSelect = $("store-cat-filter");
+      if (catSelect) {
+        const cur = catSelect.value;
+        catSelect.innerHTML = `<option value="">Todas las categorías</option>` +
+          storeCats.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+        if (storeCats.some((c) => c.id === cur)) catSelect.value = cur;
+      }
+
+      const storeItems = getStoreProducts().filter((p) => {
+        if (catFilter && p.categoryId !== catFilter) return false;
         if (!q) return true;
         return (p.name || "").toLowerCase().includes(q) ||
                (p.sku || "").toLowerCase().includes(q) ||
                (p.description || "").toLowerCase().includes(q);
       });
-      $("store-grid").innerHTML = items.map(productCardHTML).join("") ||
-        `<p class="text-zinc-400">No se encontraron elementos con ese filtro.</p>`;
+
+      const container = $("store-sections");
+      if (!container) return;
+
+      if (storeItems.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">No se encontraron productos en la tienda con ese filtro.</div>`;
+        return;
+      }
+
+      // Agrupar por categoría
+      const groups = [];
+      storeCats.forEach((c) => {
+        const itemsInCat = storeItems.filter((p) => p.categoryId === c.id);
+        if (itemsInCat.length > 0) groups.push({ title: c.name, desc: c.description || "", items: itemsInCat });
+      });
+      const uncategorized = storeItems.filter((p) => !p.categoryId || !storeCats.some((c) => c.id === p.categoryId));
+      if (uncategorized.length > 0) {
+        groups.push({ title: "Otros productos", desc: "", items: uncategorized });
+      }
+
+      container.innerHTML = groups.map((g) => `
+        <div class="space-y-4">
+          <div class="flex items-end justify-between border-b border-zinc-800/80 pb-2.5">
+            <div>
+              <h3 class="font-display text-xl font-bold text-white">${g.title}</h3>
+              ${g.desc ? `<p class="text-xs text-zinc-400 mt-0.5">${g.desc}</p>` : ""}
+            </div>
+            <span class="text-xs text-zinc-400">${g.items.length} producto${g.items.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${g.items.map((p) => productCardHTML(p, mode)).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
-    window.quoteSingleProduct = (productId) => {
+    window.quoteSingleProduct = (productId, mode = "normal") => {
       const p = products.find((x) => x.id === productId);
       if (!p) return;
+      const chosenPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
       const url = buildWhatsAppUrl([
-        "Hola JG Ingeniería, quiero cotizar:",
+        mode === "mayor" ? "Hola JG Ingeniería, quiero cotizar (AL POR MAYOR):" : "Hola JG Ingeniería, quiero cotizar:",
         `• Item: ${p.name}`,
         getAreaName(p.areaId) ? `• Servicio: ${getAreaName(p.areaId)}` : "",
         getCategoryName(p.categoryId) ? `• Categoría: ${getCategoryName(p.categoryId)}` : "",
         p.sku ? `• SKU: ${p.sku}` : "",
-        p.price ? `• Referencia: $${p.price}` : "• Referencia: A cotizar"
+        chosenPrice ? `• Referencia${mode === "mayor" && p.wholesalePrice ? " (por mayor)" : ""}: $${chosenPrice}` : "• Referencia: A cotizar"
       ]);
       window.open(url, "_blank");
     };
 
-    window.addToQuote = (productId) => {
+    window.addToQuote = (productId, mode = "normal") => {
       const p = products.find((x) => x.id === productId);
       if (!p) return;
-      const existing = quoteCart.find((i) => i.id === productId);
+      const chosenPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
+      const existing = quoteCart.find((i) => i.id === productId && i.mode === mode);
       if (existing) existing.qty += 1;
-      else quoteCart.push({ id: p.id, name: p.name, sku: p.sku || "", price: p.price || "", qty: 1 });
+      else quoteCart.push({ id: p.id, name: p.name, sku: p.sku || "", price: chosenPrice, mode, qty: 1 });
       renderQuoteBar();
     };
 
-    window.changeQuoteQty = (productId, delta) => {
-      const idx = quoteCart.findIndex((i) => i.id === productId);
+    window.changeQuoteQty = (productId, mode, delta) => {
+      const idx = quoteCart.findIndex((i) => i.id === productId && i.mode === mode);
       if (idx === -1) return;
       quoteCart[idx].qty += delta;
       if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1);
@@ -448,7 +563,8 @@
 
     window.sendQuoteCart = () => {
       if (!quoteCart.length) return;
-      const lines = ["Hola JG Ingeniería, solicito cotización de:", ""];
+      const hasMayor = quoteCart.some((i) => i.mode === "mayor");
+      const lines = [hasMayor ? "Hola JG Ingeniería, solicito cotización (AL POR MAYOR) de:" : "Hola JG Ingeniería, solicito cotización de:", ""];
       quoteCart.forEach((i) => {
         lines.push(`• ${i.qty}x ${i.name}${i.sku ? " (SKU " + i.sku + ")" : ""}${i.price ? " — $" + i.price : ""}`);
       });
@@ -463,11 +579,11 @@
       $("quote-count").textContent = total;
       $("quote-items").innerHTML = quoteCart.map((i) => `
         <div class="flex items-center justify-between gap-2 text-xs bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
-          <span class="truncate">${i.name}</span>
+          <span class="truncate">${i.name}${i.mode === "mayor" ? " (Mayor)" : ""}</span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="changeQuoteQty('${i.id}', -1)" class="px-2 py-0.5 rounded bg-zinc-800">-</button>
+            <button onclick="changeQuoteQty('${i.id}', '${i.mode}', -1)" class="px-2 py-0.5 rounded bg-zinc-800">-</button>
             <span>${i.qty}</span>
-            <button onclick="changeQuoteQty('${i.id}', 1)" class="px-2 py-0.5 rounded bg-zinc-800">+</button>
+            <button onclick="changeQuoteQty('${i.id}', '${i.mode}', 1)" class="px-2 py-0.5 rounded bg-zinc-800">+</button>
           </div>
         </div>
       `).join("");
@@ -475,12 +591,6 @@
 
     function syncAdminSelectors() {
       const areaOptions = areas.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
-      const storeFilter = $("store-area-filter");
-      if (storeFilter) {
-        const cur = storeFilter.value;
-        storeFilter.innerHTML = `<option value="">Todos los servicios</option>` + areaOptions;
-        storeFilter.value = cur;
-      }
 
       const catArea = $("cat-area");
       if (catArea) {
@@ -509,7 +619,15 @@
       if (list.some((c) => c.id === cur)) catSelect.value = cur;
     }
 
+    function renderAdminCatalogLinks() {
+      const base = getBaseUrl();
+      if ($("link-catalog-normal")) $("link-catalog-normal").value = `${base}?catalogo=normal`;
+      if ($("link-catalog-mayor")) $("link-catalog-mayor").value = `${base}?catalogo=mayor`;
+    }
+
     function renderAdminLists() {
+      renderAdminCatalogLinks();
+
       $("admin-areas-list").innerHTML = areas.map((a) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -550,7 +668,10 @@
             <img src="${p.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Item'}" class="w-14 h-10 object-cover rounded-lg" />
             <div class="min-w-0">
               <div class="text-sm font-medium truncate">${p.name}</div>
-              <div class="text-xs text-zinc-400">${[getAreaName(p.areaId), getCategoryName(p.categoryId)].filter(Boolean).join(" / ")}${p.price ? " · $" + p.price : ""}</div>
+              <div class="text-xs text-zinc-400">
+                ${[getAreaName(p.areaId), getCategoryName(p.categoryId)].filter(Boolean).join(" / ")}
+                ${p.price ? ` · Normal $${p.price}` : ""}${p.wholesalePrice ? ` · Mayor $${p.wholesalePrice}` : ""}
+              </div>
             </div>
           </div>
           <div class="flex gap-1.5 shrink-0">
@@ -574,6 +695,7 @@
       $("edit-image").value = item.image || "";
       $("edit-price-wrap").classList.toggle("hidden", colName !== "products");
       $("edit-price").value = item.price || "";
+      $("edit-wholesale-price").value = item.wholesalePrice || "";
       $("edit-sku").value = item.sku || "";
       $("edit-modal").classList.remove("hidden");
     };
@@ -600,10 +722,18 @@
       renderNav();
       renderHome();
       syncAdminSelectors();
+      renderAdminCatalogLinks();
+
+      // Abrir directo el catálogo si llega con ?catalogo=normal o ?catalogo=mayor
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get("catalogo");
+      if (catParam === "mayor" || catParam === "normal") {
+        navigateTo("store", { catalogMode: catParam });
+      }
 
       $("prod-area").addEventListener("change", syncProdCategories);
       $("store-search").addEventListener("input", renderStore);
-      $("store-area-filter").addEventListener("change", renderStore);
+      $("store-cat-filter").addEventListener("change", renderStore);
 
       const bindImageInput = (fileId, targetId) => {
         $(fileId).addEventListener("change", async (e) => {
@@ -663,6 +793,7 @@
           sku: $("prod-sku").value.trim(),
           name: $("prod-name").value.trim(),
           price: $("prod-price").value.trim(),
+          wholesalePrice: $("prod-wholesale-price").value.trim(),
           description: $("prod-desc").value.trim(),
           image: $("prod-image").value.trim(),
           createdAt: Date.now()
@@ -684,6 +815,7 @@
         };
         if (colName === "products") {
           payload.price = $("edit-price").value.trim();
+          payload.wholesalePrice = $("edit-wholesale-price").value.trim();
           payload.sku = $("edit-sku").value.trim();
         }
         await updateDoc(doc(db, colName, id), payload);
@@ -707,6 +839,7 @@
         syncAdminSelectors();
         renderAdminLists();
         if (activeAreaId) renderAreaPage();
+        if (!$("store-view").classList.contains("hidden")) renderStore();
       });
 
       onSnapshot(query(collection(db, "categories"), orderBy("createdAt", "desc")), (snap) => {
@@ -721,6 +854,7 @@
         syncAdminSelectors();
         renderAdminLists();
         if (activeAreaId) renderAreaPage();
+        if (!$("store-view").classList.contains("hidden")) renderStore();
       });
 
       onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
@@ -743,13 +877,13 @@
 <body class="bg-[#09090b] text-zinc-100 min-h-screen flex flex-col antialiased">
   <header class="sticky top-0 z-30 bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="font-display font-extrabold tracking-tight text-lg shrink-0 flex items-center gap-2">
+      <button onclick="navigateTo('home', { areaId: null, categoryId: null, catalogMode: 'normal' })" class="font-display font-extrabold tracking-tight text-lg shrink-0 flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
         <span>JG <span class="text-red-500">Ingeniería</span></span>
       </button>
       <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></nav>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="navigateTo('store')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
+        <button onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
         <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
       </div>
     </div>
@@ -758,7 +892,6 @@
   <main class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
     <!-- PORTADA / INICIO -->
     <section data-view="home" class="space-y-16">
-      <!-- Hero Principal -->
       <div class="hero-glow rounded-3xl border border-zinc-800/90 p-7 sm:p-10 md:p-14 grid lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800 text-xs text-zinc-300">
@@ -803,13 +936,11 @@
         </div>
       </div>
 
-      <!-- Aviso de datos de ejemplo -->
       <div id="demo-banner" class="hidden rounded-2xl bg-zinc-900/60 border border-zinc-800 px-4 py-3 text-xs text-zinc-400 flex flex-wrap items-center justify-between gap-2">
         <span>Mostrando contenido de ejemplo para vista previa. En cuanto crees tus categorías y productos en <strong class="text-zinc-200">[ ADMIN ]</strong>, se reemplazan automáticamente.</span>
         <button onclick="navigateTo('admin')" class="text-red-400 hover:text-red-300 font-medium">Ir al Panel →</button>
       </div>
 
-      <!-- Servicios / Áreas -->
       <div id="servicios-section" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -821,19 +952,17 @@
         <div id="areas-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
       </div>
 
-      <!-- Destacados -->
       <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span class="text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">Vista rápida</span>
             <h2 class="font-display text-2xl md:text-3xl font-bold text-white mt-1">Trabajos y productos destacados</h2>
           </div>
-          <button onclick="navigateTo('store')" class="text-sm text-zinc-300 hover:text-white font-medium">Ver catálogo completo →</button>
+          <button onclick="navigateTo('store', { catalogMode: 'normal' })" class="text-sm text-zinc-300 hover:text-white font-medium">Ver catálogo de tienda →</button>
         </div>
         <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
 
-      <!-- Cómo trabajamos -->
       <div class="rounded-3xl bg-zinc-900/50 border border-zinc-800/80 p-8 md:p-10 space-y-6">
         <div>
           <span class="text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">Proceso simple</span>
@@ -858,7 +987,6 @@
         </div>
       </div>
 
-      <!-- CTA Final + Contacto rápido -->
       <div class="rounded-3xl bg-gradient-to-r from-red-950/40 via-zinc-900 to-zinc-900 border border-zinc-800 p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2 max-w-xl">
           <h2 class="font-display text-2xl md:text-3xl font-bold text-white">¿Tienes un proyecto o necesitas una pieza especial?</h2>
@@ -894,19 +1022,22 @@
       <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- CATÁLOGO GENERAL -->
-    <section data-view="store" class="hidden space-y-6">
+    <!-- CATÁLOGO DE TIENDA (SOLO TIENDA, AGRUPADO POR CATEGORÍA) -->
+    <section id="store-view" data-view="store" class="hidden space-y-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h2 class="font-display text-3xl font-bold text-white">Catálogo general</h2>
-          <p class="text-sm text-zinc-400">Busca por nombre, SKU o filtra por servicio.</p>
+        <div class="space-y-1.5">
+          <div id="catalog-mode-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-medium">
+            Lista exclusiva · Precios al por mayor
+          </div>
+          <h2 id="store-heading" class="font-display text-3xl font-bold text-white">Catálogo Tienda</h2>
+          <p class="text-sm text-zinc-400">Productos disponibles de nuestra tienda, organizados por categoría.</p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
-          <select id="store-area-filter" class="rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm"></select>
+          <select id="store-cat-filter" class="rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm"></select>
           <input id="store-search" placeholder="Buscar producto o SKU..." class="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-sm w-full sm:w-64" />
         </div>
       </div>
-      <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="store-sections" class="space-y-12"></div>
     </section>
 
     <!-- PANEL ADMINISTRADOR -->
@@ -924,6 +1055,30 @@
         <div class="flex items-center justify-between">
           <h2 class="font-display text-2xl md:text-3xl font-bold">Panel Administrador</h2>
           <button id="logout-btn" class="text-sm px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700">Cerrar sesión</button>
+        </div>
+
+        <!-- Enlaces de Catálogo de Tienda (Normal y Por Mayor) -->
+        <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
+          <div>
+            <h3 class="font-display font-semibold text-base text-white">Enlaces de Catálogo (solo Tienda)</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Comparte estos dos enlaces separados por categoría. En la página pública solo se muestra el precio normal; el precio al por mayor únicamente se ve abriendo el segundo enlace.</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3.5 space-y-2">
+              <div class="text-xs font-medium text-zinc-300">Catálogo — Precio Normal</div>
+              <div class="flex gap-2">
+                <input id="link-catalog-normal" readonly class="flex-1 rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-300" />
+                <button type="button" onclick="copyCatalogLink('normal')" class="px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white text-xs font-medium shrink-0">Copiar</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-zinc-950 border border-emerald-900/60 p-3.5 space-y-2">
+              <div class="text-xs font-medium text-emerald-300">Catálogo — Precio al por Mayor</div>
+              <div class="flex gap-2">
+                <input id="link-catalog-mayor" readonly class="flex-1 rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-300" />
+                <button type="button" onclick="copyCatalogLink('mayor')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-medium shrink-0">Copiar</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="grid lg:grid-cols-3 gap-6">
@@ -956,9 +1111,10 @@
             <select id="prod-category" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"></select>
             <input id="prod-name" required placeholder="Nombre del item" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="prod-price" placeholder="Precio (opcional)" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-              <input id="prod-sku" placeholder="SKU (opcional)" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+              <input id="prod-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+              <input id="prod-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm" />
             </div>
+            <input id="prod-sku" placeholder="SKU (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <input id="prod-image" placeholder="URL de foto (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
             <label class="block text-xs text-zinc-400">Cámara o galería:
@@ -993,7 +1149,7 @@
         <p class="text-xs mt-1">Cuenca, Ecuador · Impresión 3D, Electrónica y Automatización Industrial.</p>
       </div>
       <div class="flex items-center gap-4 text-xs">
-        <button onclick="navigateTo('store')" class="hover:text-white">Catálogo</button>
+        <button onclick="navigateTo('store', { catalogMode: 'normal' })" class="hover:text-white">Catálogo</button>
         <button onclick="openGeneralWhatsApp()" class="hover:text-white">WhatsApp</button>
         <button onclick="navigateTo('admin')" class="hover:text-white">Admin</button>
       </div>
@@ -1007,9 +1163,12 @@
       <input id="edit-id" type="hidden" />
       <input id="edit-name" required placeholder="Nombre" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       <input id="edit-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-      <div id="edit-price-wrap" class="grid grid-cols-2 gap-2">
-        <input id="edit-price" placeholder="Precio" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-        <input id="edit-sku" placeholder="SKU" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+      <div id="edit-price-wrap" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="edit-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+          <input id="edit-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm" />
+        </div>
+        <input id="edit-sku" placeholder="SKU" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       </div>
       <input id="edit-image" placeholder="URL de foto" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
       <label class="block text-xs text-zinc-400">Tomar foto o elegir de galería:
