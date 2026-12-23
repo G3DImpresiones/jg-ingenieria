@@ -20,6 +20,16 @@
       }
     };
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hero-glow {
+      background:
+        radial-gradient(60% 70% at 85% 15%, rgba(220, 38, 38, 0.22), transparent 70%),
+        radial-gradient(50% 60% at 10% 90%, rgba(244, 244, 245, 0.06), transparent 65%),
+        #111114;
+    }
+  </style>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -38,34 +48,136 @@
       appId: "1:343287323004:web:d69312e063a73dac962cf9"
     };
 
+    // Datos precargados de demostración (se reemplazan automáticamente cuando creas los tuyos en Firebase)
     const DEFAULT_AREAS = [
       {
         id: "impresion-3d",
         name: "Impresión 3D",
-        description: "Prototipos, llaveros, piezas a medida y acabados de precisión.",
-        image: "https://placehold.co/900x540/121215/f4f4f5?text=Impresion+3D",
+        description: "Prototipos funcionales, llaveros personalizados, repuestos y piezas a medida con acabados de precisión.",
+        image: "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=1000&q=80",
         order: 1
       },
       {
         id: "proyectos-electronicos",
         name: "Proyectos electrónicos",
-        description: "Diseño de circuitos, sensores, telemetría y prototipos funcionales.",
-        image: "https://placehold.co/900x540/121215/f4f4f5?text=Proyectos+Electronicos",
+        description: "Diseño de circuitos, sensores, telemetría IoT, PCBs y desarrollo de prototipos electrónicos.",
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
         order: 2
       },
       {
         id: "automatizacion-industrial",
         name: "Automatización industrial",
-        description: "Tableros de control, variadores, PLC y optimización de procesos.",
-        image: "https://placehold.co/900x540/121215/f4f4f5?text=Automatizacion+Industrial",
+        description: "Tableros de control, variadores de frecuencia, programación PLC y optimización de procesos.",
+        image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80",
         order: 3
       },
       {
         id: "tienda",
         name: "Tienda",
-        description: "Componentes, accesorios y productos listos para entrega o envío.",
-        image: "https://placehold.co/900x540/121215/f4f4f5?text=Tienda+JG",
+        description: "Componentes, repuestos, accesorios 3D y equipos listos para retiro en Cuenca o envío nacional.",
+        image: "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1000&q=80",
         order: 4
+      }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      {
+        id: "demo-llaveros",
+        areaId: "impresion-3d",
+        name: "Llaveros personalizados",
+        description: "Diseños en relieve, con logo de marca, QR o nombres a pedido.",
+        image: "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-repuestos-3d",
+        areaId: "impresion-3d",
+        name: "Repuestos y soportes",
+        description: "Engranajes, carcasas y piezas técnicas fabricadas en materiales resistentes.",
+        image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-sensores",
+        areaId: "proyectos-electronicos",
+        name: "Sensores y monitoreo IoT",
+        description: "Control remoto de temperatura, nivel, voltaje y alertas en tiempo real.",
+        image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-tableros",
+        areaId: "automatizacion-industrial",
+        name: "Tableros de control",
+        description: "Armado, cableado estructurado, protecciones y puesta en marcha.",
+        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-accesorios",
+        areaId: "tienda",
+        name: "Accesorios y gadgets",
+        description: "Soportes, organizadores y artículos listos para entrega inmediata.",
+        image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
+      }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "demo-p1",
+        areaId: "impresion-3d",
+        categoryId: "demo-llaveros",
+        sku: "JG-3D-001",
+        name: "Llavero corporativo con relieve",
+        price: "3.50",
+        description: "Fabricado en 2 colores con acabado limpio. Descuentos por volumen para empresas y eventos.",
+        image: "https://images.unsplash.com/photo-1614036634955-ae5e90f9b9eb?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-p2",
+        areaId: "impresion-3d",
+        categoryId: "demo-repuestos-3d",
+        sku: "JG-3D-014",
+        name: "Soporte técnico a medida",
+        price: "12.00",
+        description: "Modelado y fabricación a partir de pieza dañada o plano con medidas exactas.",
+        image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-p3",
+        areaId: "proyectos-electronicos",
+        categoryId: "demo-sensores",
+        sku: "JG-EL-008",
+        name: "Módulo de monitoreo WiFi",
+        price: "48.00",
+        description: "Lectura remota de sensores industriales con historial y alertas en celular.",
+        image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-p4",
+        areaId: "automatizacion-industrial",
+        categoryId: "demo-tableros",
+        sku: "JG-AU-021",
+        name: "Tablero de arranque estrella-triángulo",
+        price: "",
+        description: "Armado con protecciones térmicas, señalización LED y diagrama eléctrico incluido.",
+        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-p5",
+        areaId: "tienda",
+        categoryId: "demo-accesorios",
+        sku: "JG-TI-005",
+        name: "Soporte ajustable de escritorio",
+        price: "9.50",
+        description: "Base antideslizante ideal para celular o tablet, disponible en negro mate y rojo.",
+        image: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "demo-p6",
+        areaId: "impresion-3d",
+        categoryId: "demo-llaveros",
+        sku: "JG-3D-009",
+        name: "Llavero con código QR / NFC",
+        price: "5.00",
+        description: "Ideal para compartir tu menú, catálogo, contacto o redes al instante.",
+        image: "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=900&q=80"
       }
     ];
 
@@ -73,9 +185,12 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let areas = [];
-    let categories = [];
-    let products = [];
+    let areas = [...DEFAULT_AREAS];
+    let categories = [...DEFAULT_CATEGORIES];
+    let products = [...DEFAULT_PRODUCTS];
+    let usingDemoCats = true;
+    let usingDemoProds = true;
+
     let quoteCart = [];
     let currentUser = null;
     let seededDefaults = false;
@@ -119,6 +234,10 @@
       return categories.find((c) => c.id === id)?.name || "";
     }
 
+    window.openGeneralWhatsApp = () => {
+      window.open(buildWhatsAppUrl(["Hola JG Ingeniería, me gustaría solicitar información y una cotización."]), "_blank");
+    };
+
     window.navigateTo = (view, opts = {}) => {
       if (opts.areaId !== undefined) activeAreaId = opts.areaId;
       if (opts.categoryId !== undefined) activeCategoryId = opts.categoryId;
@@ -137,8 +256,9 @@
     function renderNav() {
       const nav = $("main-nav");
       if (!nav) return;
+      const inArea = !document.querySelector("[data-view='area']").classList.contains("hidden");
       nav.innerHTML = areas.map((a) => {
-        const isActive = activeAreaId === a.id && !document.querySelector("[data-view='area']").classList.contains("hidden");
+        const isActive = activeAreaId === a.id && inArea;
         return `
           <button onclick="navigateTo('area', { areaId: '${a.id}', categoryId: null })"
             class="px-3 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition ${isActive ? 'bg-zinc-100 text-zinc-950 font-medium' : 'text-zinc-300 hover:text-white hover:bg-zinc-900'}">
@@ -150,50 +270,68 @@
 
     function renderHome() {
       const grid = $("areas-grid");
-      if (!grid) return;
-      grid.innerHTML = areas.map((area) => {
-        const catCount = categories.filter((c) => c.areaId === area.id).length;
-        return `
-          <button onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null })"
-            class="group text-left rounded-3xl bg-zinc-900/80 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition duration-300">
-            <div class="aspect-[16/10] bg-zinc-950 overflow-hidden">
-              <img src="${area.image || 'https://placehold.co/900x540/121215/f4f4f5?text=Servicio'}" alt="${area.name}"
-                class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] uppercase tracking-wider text-red-400 font-medium">Servicio</span>
-                <span class="text-xs text-zinc-400">${catCount} categoría${catCount === 1 ? "" : "s"}</span>
+      if (grid) {
+        grid.innerHTML = areas.map((area) => {
+          const catCount = categories.filter((c) => c.areaId === area.id).length;
+          return `
+            <button onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null })"
+              class="group text-left rounded-3xl bg-zinc-900/75 border border-zinc-800/90 hover:border-red-500/60 overflow-hidden transition duration-300 flex flex-col">
+              <div class="aspect-[16/10] bg-zinc-950 overflow-hidden relative">
+                <img src="${area.image || 'https://placehold.co/900x540/121215/f4f4f5?text=Servicio'}" alt="${area.name}"
+                  class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent"></div>
+                <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-zinc-950/75 backdrop-blur border border-zinc-700/80 text-[11px] text-zinc-200 font-medium">
+                  ${catCount} categoría${catCount === 1 ? "" : "s"}
+                </span>
               </div>
-              <h3 class="font-display text-xl font-bold text-white">${area.name}</h3>
-              <p class="text-sm text-zinc-400 line-clamp-2">${area.description || ""}</p>
-            </div>
-          </button>
-        `;
-      }).join("");
+              <div class="p-6 space-y-2 flex-1 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <span class="text-[11px] uppercase tracking-wider text-red-400 font-semibold">Servicio especializado</span>
+                  <h3 class="font-display text-xl font-bold text-white group-hover:text-red-400 transition">${area.name}</h3>
+                  <p class="text-sm text-zinc-400 line-clamp-2">${area.description || ""}</p>
+                </div>
+                <div class="pt-3 text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+                  Ver categorías <span class="group-hover:translate-x-1 transition">→</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      const featGrid = $("featured-products-grid");
+      if (featGrid) {
+        const featured = products.slice(0, 6);
+        featGrid.innerHTML = featured.map(productCardHTML).join("");
+      }
+
+      const demoBadge = $("demo-banner");
+      if (demoBadge) {
+        demoBadge.classList.toggle("hidden", !(usingDemoCats || usingDemoProds));
+      }
     }
 
     function productCardHTML(p) {
       const areaName = getAreaName(p.areaId);
       const catName = getCategoryName(p.categoryId);
       return `
-        <article class="rounded-2xl bg-zinc-900/80 border border-zinc-800/90 overflow-hidden flex flex-col">
+        <article class="rounded-2xl bg-zinc-900/75 border border-zinc-800/90 hover:border-zinc-700 overflow-hidden flex flex-col transition">
           <div class="aspect-[16/10] bg-zinc-950 overflow-hidden">
             <img src="${p.image || 'https://placehold.co/800x500/121215/f4f4f5?text=JG+Ingenieria'}" alt="${p.name}"
               class="w-full h-full object-cover" />
           </div>
-          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
             <div>
               <span class="text-[11px] uppercase tracking-wider text-zinc-400">
                 ${[areaName, catName].filter(Boolean).join(" · ")}${p.sku ? " · SKU " + p.sku : ""}
               </span>
               <h4 class="font-display font-semibold text-white text-base mt-1">${p.name}</h4>
-              <p class="text-sm text-zinc-400 mt-1">${p.description || ""}</p>
+              <p class="text-sm text-zinc-400 mt-1.5 line-clamp-2">${p.description || ""}</p>
             </div>
-            <div class="space-y-2 pt-3 border-t border-zinc-800/80">
+            <div class="space-y-2.5 pt-3 border-t border-zinc-800/80">
               <div class="flex items-center justify-between">
                 <span class="text-red-400 font-semibold text-sm">${p.price ? "$" + p.price : "A cotizar"}</span>
-                <button onclick="addToQuote('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100">
+                <button onclick="addToQuote('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">
                   + Cotización
                 </button>
               </div>
@@ -223,9 +361,9 @@
               <img src="${cat.image || 'https://placehold.co/800x500/121215/f4f4f5?text=Categoria'}" alt="${cat.name}"
                 class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500" />
             </div>
-            <div class="p-4">
+            <div class="p-5">
               <div class="flex items-center justify-between text-xs text-zinc-400">
-                <span class="text-red-400 uppercase tracking-wider text-[10px] font-medium">Categoría</span>
+                <span class="text-red-400 uppercase tracking-wider text-[10px] font-semibold">Categoría</span>
                 <span>${count} item${count === 1 ? "" : "s"}</span>
               </div>
               <h3 class="font-display font-bold text-white text-lg mt-1">${cat.name}</h3>
@@ -388,7 +526,8 @@
         </div>
       `).join("");
 
-      $("admin-cats-list").innerHTML = categories.map((c) => `
+      const realCats = usingDemoCats ? [] : categories;
+      $("admin-cats-list").innerHTML = realCats.map((c) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
             <img src="${c.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Cat'}" class="w-14 h-10 object-cover rounded-lg" />
@@ -402,9 +541,10 @@
             <button onclick="deleteItem('categories','${c.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
           </div>
         </div>
-      `).join("");
+      `).join("") || `<p class="text-xs text-zinc-500">En portada se muestran categorías de ejemplo. Crea la primera para reemplazarlas.</p>`;
 
-      $("admin-prods-list").innerHTML = products.map((p) => `
+      const realProds = usingDemoProds ? [] : products;
+      $("admin-prods-list").innerHTML = realProds.map((p) => `
         <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
           <div class="flex items-center gap-3 min-w-0">
             <img src="${p.image || 'https://placehold.co/120x80/121215/f4f4f5?text=Item'}" class="w-14 h-10 object-cover rounded-lg" />
@@ -418,7 +558,7 @@
             <button onclick="deleteItem('products','${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900">Borrar</button>
           </div>
         </div>
-      `).join("");
+      `).join("") || `<p class="text-xs text-zinc-500">En portada se muestran productos de ejemplo. Guarda el primero para reemplazarlos.</p>`;
     }
 
     window.editItemModal = (colName, id) => {
@@ -457,6 +597,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      renderNav();
+      renderHome();
+      syncAdminSelectors();
+
       $("prod-area").addEventListener("change", syncProdCategories);
       $("store-search").addEventListener("input", renderStore);
       $("store-area-filter").addEventListener("change", renderStore);
@@ -556,7 +700,7 @@
       });
 
       onSnapshot(query(collection(db, "areas"), orderBy("createdAt", "asc")), (snap) => {
-        areas = snap.size ? snap.docs.map((d) => ({ id: d.id, ...d.data() })) : DEFAULT_AREAS;
+        areas = snap.size ? snap.docs.map((d) => ({ id: d.id, ...d.data() })) : [...DEFAULT_AREAS];
         ensureDefaultAreasOnce(snap);
         renderNav();
         renderHome();
@@ -566,7 +710,13 @@
       });
 
       onSnapshot(query(collection(db, "categories"), orderBy("createdAt", "desc")), (snap) => {
-        categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (snap.size > 0) {
+          usingDemoCats = false;
+          categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } else {
+          usingDemoCats = true;
+          categories = [...DEFAULT_CATEGORIES];
+        }
         renderHome();
         syncAdminSelectors();
         renderAdminLists();
@@ -574,7 +724,14 @@
       });
 
       onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
-        products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (snap.size > 0) {
+          usingDemoProds = false;
+          products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } else {
+          usingDemoProds = true;
+          products = [...DEFAULT_PRODUCTS];
+        }
+        renderHome();
         renderAdminLists();
         renderStore();
         if (activeAreaId) renderAreaPage();
@@ -586,31 +743,134 @@
 <body class="bg-[#09090b] text-zinc-100 min-h-screen flex flex-col antialiased">
   <header class="sticky top-0 z-30 bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="font-display font-extrabold tracking-tight text-lg shrink-0">
-        JG <span class="text-red-500">Ingeniería</span>
+      <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="font-display font-extrabold tracking-tight text-lg shrink-0 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+        <span>JG <span class="text-red-500">Ingeniería</span></span>
       </button>
       <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></nav>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="navigateTo('store')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800">Catálogo</button>
-        <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium">[ ADMIN ]</button>
+        <button onclick="navigateTo('store')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
+        <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 py-10 flex-1 space-y-10">
-    <section data-view="home" class="space-y-10">
-      <div class="rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-red-950/25 border border-zinc-800/90 p-8 md:p-12 space-y-4">
-        <span class="inline-block text-xs uppercase tracking-[0.2em] text-red-400 font-medium">Cuenca · Ecuador</span>
-        <h1 class="font-display text-3xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl">
-          Ingeniería, impresión 3D y soluciones a medida.
-        </h1>
-        <p class="text-zinc-400 text-base md:text-lg max-w-2xl">
-          Explora cada servicio, entra a sus categorías visuales y envíanos tu cotización directa por WhatsApp.
-        </p>
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
+    <!-- PORTADA / INICIO -->
+    <section data-view="home" class="space-y-16">
+      <!-- Hero Principal -->
+      <div class="hero-glow rounded-3xl border border-zinc-800/90 p-7 sm:p-10 md:p-14 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800 text-xs text-zinc-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Cuenca, Ecuador · Envíos a todo el país
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl md:text-[3.4rem] font-extrabold tracking-tight text-white leading-[1.08]">
+            Ingeniería aplicada, <span class="text-red-500">impresión 3D</span> y automatización a medida.
+          </h1>
+          <p class="text-zinc-400 text-base md:text-lg max-w-xl leading-relaxed">
+            Desarrollamos piezas personalizadas, proyectos electrónicos, tableros industriales y productos listos para entrega. Explora cada área y cotiza directo por WhatsApp.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="document.getElementById('servicios-section').scrollIntoView({ behavior: 'smooth' })"
+              class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
+              Explorar servicios
+            </button>
+            <button onclick="openGeneralWhatsApp()"
+              class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-sm font-medium transition">
+              Cotizar por WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-1">
+            <div class="font-display text-2xl font-extrabold text-white">3D</div>
+            <div class="text-xs text-zinc-400">Prototipos, llaveros y repuestos técnicos</div>
+          </div>
+          <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-1">
+            <div class="font-display text-2xl font-extrabold text-white">IoT</div>
+            <div class="text-xs text-zinc-400">Sensores, placas y monitoreo remoto</div>
+          </div>
+          <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-1">
+            <div class="font-display text-2xl font-extrabold text-white">PLC</div>
+            <div class="text-xs text-zinc-400">Tableros de control y automatización</div>
+          </div>
+          <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-1">
+            <div class="font-display text-2xl font-extrabold text-red-400">24h</div>
+            <div class="text-xs text-zinc-400">Respuesta rápida para cotizaciones</div>
+          </div>
+        </div>
       </div>
-      <div id="areas-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+
+      <!-- Aviso de datos de ejemplo -->
+      <div id="demo-banner" class="hidden rounded-2xl bg-zinc-900/60 border border-zinc-800 px-4 py-3 text-xs text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+        <span>Mostrando contenido de ejemplo para vista previa. En cuanto crees tus categorías y productos en <strong class="text-zinc-200">[ ADMIN ]</strong>, se reemplazan automáticamente.</span>
+        <button onclick="navigateTo('admin')" class="text-red-400 hover:text-red-300 font-medium">Ir al Panel →</button>
+      </div>
+
+      <!-- Servicios / Áreas -->
+      <div id="servicios-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">Áreas de trabajo</span>
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white mt-1">Nuestros servicios</h2>
+          </div>
+          <p class="text-sm text-zinc-400">Selecciona un servicio para ver sus categorías y trabajos.</p>
+        </div>
+        <div id="areas-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+      </div>
+
+      <!-- Destacados -->
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">Vista rápida</span>
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white mt-1">Trabajos y productos destacados</h2>
+          </div>
+          <button onclick="navigateTo('store')" class="text-sm text-zinc-300 hover:text-white font-medium">Ver catálogo completo →</button>
+        </div>
+        <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- Cómo trabajamos -->
+      <div class="rounded-3xl bg-zinc-900/50 border border-zinc-800/80 p-8 md:p-10 space-y-6">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">Proceso simple</span>
+          <h2 class="font-display text-2xl md:text-3xl font-bold text-white mt-1">¿Cómo cotizar con nosotros?</h2>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-6 text-sm">
+          <div class="rounded-2xl bg-zinc-950/70 border border-zinc-800 p-5 space-y-2">
+            <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-red-600/15 text-red-400 font-bold">1</span>
+            <h3 class="font-display font-semibold text-white text-base">Elige o envíanos tu idea</h3>
+            <p class="text-zinc-400">Agrega productos a tu cotización o escríbenos con fotos, medidas o referencia.</p>
+          </div>
+          <div class="rounded-2xl bg-zinc-950/70 border border-zinc-800 p-5 space-y-2">
+            <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-red-600/15 text-red-400 font-bold">2</span>
+            <h3 class="font-display font-semibold text-white text-base">Revisamos y cotizamos</h3>
+            <p class="text-zinc-400">Confirmamos materiales, tiempo de entrega y precio final por WhatsApp.</p>
+          </div>
+          <div class="rounded-2xl bg-zinc-950/70 border border-zinc-800 p-5 space-y-2">
+            <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-red-600/15 text-red-400 font-bold">3</span>
+            <h3 class="font-display font-semibold text-white text-base">Entrega o envío nacional</h3>
+            <p class="text-zinc-400">Retira en Cuenca o recibe tu pedido en cualquier ciudad del Ecuador.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA Final + Contacto rápido -->
+      <div class="rounded-3xl bg-gradient-to-r from-red-950/40 via-zinc-900 to-zinc-900 border border-zinc-800 p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <h2 class="font-display text-2xl md:text-3xl font-bold text-white">¿Tienes un proyecto o necesitas una pieza especial?</h2>
+          <p class="text-zinc-400 text-sm md:text-base">Cuéntanos qué necesitas y te ayudamos a diseñarlo, fabricarlo o automatizarlo.</p>
+        </div>
+        <button onclick="openGeneralWhatsApp()" class="shrink-0 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+          Escribir por WhatsApp
+        </button>
+      </div>
     </section>
 
+    <!-- SUBPÁGINA DE SERVICIO / ÁREA -->
     <section data-view="area" class="hidden space-y-8">
       <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="text-sm text-zinc-400 hover:text-white">← Volver a servicios</button>
       <div class="space-y-2">
@@ -624,6 +884,7 @@
       </div>
     </section>
 
+    <!-- SUBPÁGINA DE CATEGORÍA -->
     <section data-view="category" class="hidden space-y-8">
       <div id="cat-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap items-center gap-2"></div>
       <div class="space-y-2">
@@ -633,6 +894,7 @@
       <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
+    <!-- CATÁLOGO GENERAL -->
     <section data-view="store" class="hidden space-y-6">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -647,6 +909,7 @@
       <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
+    <!-- PANEL ADMINISTRADOR -->
     <section data-view="admin" class="hidden max-w-5xl mx-auto space-y-8">
       <div id="login-box" class="rounded-3xl bg-zinc-900 border border-zinc-800 p-7 max-w-md mx-auto space-y-4">
         <h2 class="font-display text-2xl font-bold">Acceso Administrador</h2>
@@ -722,6 +985,20 @@
       </div>
     </section>
   </main>
+
+  <footer class="border-t border-zinc-800/80 bg-zinc-950/60 mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-zinc-400">
+      <div>
+        <div class="font-display font-bold text-white">JG <span class="text-red-500">Ingeniería</span></div>
+        <p class="text-xs mt-1">Cuenca, Ecuador · Impresión 3D, Electrónica y Automatización Industrial.</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <button onclick="navigateTo('store')" class="hover:text-white">Catálogo</button>
+        <button onclick="openGeneralWhatsApp()" class="hover:text-white">WhatsApp</button>
+        <button onclick="navigateTo('admin')" class="hover:text-white">Admin</button>
+      </div>
+    </div>
+  </footer>
 
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="edit-form" class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-3">
