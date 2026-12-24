@@ -1245,7 +1245,14 @@
             </div>
           </div>
         `;
-      }).join("") || `<p class="text-xs text-zinc-500">En portada se muestran categorías de ejemplo. Crea la primera para reemplazarlas.</p>`;
+      }).join("") || `
+        <div class="rounded-xl bg-zinc-900/60 border border-zinc-800 p-3.5 space-y-2">
+          <p class="text-xs text-zinc-400">En portada se muestran categorías de ejemplo. Crea la primera o impórtalas para editarlas.</p>
+          <button type="button" onclick="seedDemoCategories()" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition">
+            Importar categorías de ejemplo
+          </button>
+        </div>
+      `;
 
       const realProds = usingDemoProds ? [] : products;
       $("admin-prods-list").innerHTML = realProds.map((p) => {
@@ -1271,6 +1278,31 @@
       }).join("") || `<p class="text-xs text-zinc-500">En portada se muestran productos de ejemplo. Guarda el primero para reemplazarlos.</p>`;
     }
 
+    function syncEditCategorySelector(areaId, selectedCatId = "") {
+      const catSelect = $("edit-category");
+      if (!catSelect) return;
+      const list = categories.filter((c) => c.areaId === areaId);
+      catSelect.innerHTML = `<option value="">— Sin categoría (directo en servicio) —</option>` +
+        list.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+      if (selectedCatId && list.some((c) => c.id === selectedCatId)) {
+        catSelect.value = selectedCatId;
+      }
+    }
+
+    window.seedDemoCategories = async () => {
+      if (!currentUser) return alert("Inicia sesión primero.");
+      if (!usingDemoCats) return showToast("Ya tienes categorías reales en Firebase");
+      for (const c of DEFAULT_CATEGORIES) {
+        const { id, ...data } = c;
+        await addDoc(collection(db, "categories"), {
+          ...data,
+          image: (data.images && data.images[0]) || "",
+          createdAt: Date.now()
+        });
+      }
+      showToast("Categorías de ejemplo importadas");
+    };
+
     window.editItemModal = (colName, id) => {
       if (!currentUser) return alert("Inicia sesión primero.");
       const pool = colName === "areas" ? areas : colName === "categories" ? categories : products;
@@ -1284,6 +1316,21 @@
       $("edit-id").value = id;
       $("edit-name").value = item.name || "";
       $("edit-desc").value = item.description || "";
+
+      const showArea = colName === "categories" || colName === "products";
+      $("edit-area-wrap").classList.toggle("hidden", !showArea);
+      if (showArea) {
+        const areaSelect = $("edit-area");
+        areaSelect.innerHTML = areas.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
+        areaSelect.value = item.areaId || (areas[0]?.id || "");
+      }
+
+      const showCat = colName === "products";
+      $("edit-category-wrap").classList.toggle("hidden", !showCat);
+      if (showCat) {
+        syncEditCategorySelector(item.areaId || (areas[0]?.id || ""), item.categoryId || "");
+      }
+
       $("edit-price-wrap").classList.toggle("hidden", colName !== "products");
       $("edit-price").value = item.price || "";
       $("edit-wholesale-price").value = item.wholesalePrice || "";
@@ -1379,6 +1426,11 @@
       bindMultiImageInput("cat", "cat-file", "cat-image", "cat-gallery", "cat-img-status", "cat-form");
       bindMultiImageInput("prod", "prod-file", "prod-image", "prod-gallery", "prod-img-status", "prod-form");
       bindMultiImageInput("edit", "edit-file", "edit-image", "edit-gallery", "edit-img-status", "edit-form");
+      $("edit-area").addEventListener("change", () => {
+        if ($("edit-col").value === "products") {
+          syncEditCategorySelector($("edit-area").value, $("edit-category").value);
+        }
+      });
 
       $("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1470,7 +1522,12 @@
           images: imgs,
           image: imgs[0] || ""
         };
+        if (colName === "categories") {
+          payload.areaId = $("edit-area").value || null;
+        }
         if (colName === "products") {
+          payload.areaId = $("edit-area").value || null;
+          payload.categoryId = $("edit-category").value || null;
           payload.price = $("edit-price").value.trim();
           payload.wholesalePrice = $("edit-wholesale-price").value.trim();
           payload.sku = $("edit-sku").value.trim();
@@ -1879,6 +1936,14 @@
       <input id="edit-col" type="hidden" />
       <input id="edit-id" type="hidden" />
       <input id="edit-name" required placeholder="Nombre" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+      <div id="edit-area-wrap" class="hidden space-y-1">
+        <label class="block text-xs text-zinc-400">Servicio / Subpágina</label>
+        <select id="edit-area" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"></select>
+      </div>
+      <div id="edit-category-wrap" class="hidden space-y-1">
+        <label class="block text-xs text-zinc-400">Categoría</label>
+        <select id="edit-category" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"></select>
+      </div>
       <textarea id="edit-desc" rows="3" placeholder="Descripción detallada" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
       <div id="edit-price-wrap" class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
