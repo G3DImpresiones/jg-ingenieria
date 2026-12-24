@@ -716,22 +716,156 @@
       $("area-direct-grid").innerHTML = directItems.map((p) => productCardHTML(p, "normal", "area")).join("");
     }
 
+    window.quoteCategoryDirect = (catId, qtyId = "cat-detail-qty") => {
+      const cat = categories.find((c) => c.id === catId);
+      if (!cat) return;
+      const qty = Math.max(1, parseInt($(qtyId)?.value || "1", 10) || 1);
+      const url = buildWhatsAppUrl([
+        "Hola JG Ingeniería, quiero cotizar:",
+        `• Producto / Categoría: ${cat.name}`,
+        getAreaName(cat.areaId) ? `• Servicio: ${getAreaName(cat.areaId)}` : "",
+        `• Cantidad: ${qty}`,
+        cat.description ? `• Detalle: ${cat.description}` : ""
+      ]);
+      window.open(url, "_blank");
+    };
+
+    window.changeDetailQty = (inputId, delta) => {
+      const el = $(inputId);
+      if (!el) return;
+      const next = Math.max(1, (parseInt(el.value || "1", 10) || 1) + delta);
+      el.value = next;
+    };
+
+    window.addCategoryToQuote = (catId, qtyId = "cat-detail-qty") => {
+      const cat = categories.find((c) => c.id === catId);
+      if (!cat) return;
+      const qty = Math.max(1, parseInt($(qtyId)?.value || "1", 10) || 1);
+      const fakeId = "cat-" + cat.id;
+      const existing = quoteCart.find((i) => i.id === fakeId && i.mode === "normal");
+      if (existing) existing.qty += qty;
+      else quoteCart.push({ id: fakeId, name: cat.name, sku: "", price: "", mode: "normal", qty });
+      renderQuoteBar();
+      showToast("Agregado a la cotización");
+    };
+
     function renderCategoryPage() {
       const area = areas.find((a) => a.id === activeAreaId);
       const cat = categories.find((c) => c.id === activeCategoryId);
+      const areaName = area?.name || "Servicio";
+      const catName = cat?.name || "Categoría";
+
       $("cat-breadcrumb").innerHTML = `
         <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="hover:text-white">Inicio</button>
         <span>/</span>
-        <button onclick="navigateTo('area', { areaId: '${area?.id || ""}', categoryId: null })" class="hover:text-white">${area?.name || "Servicio"}</button>
+        <button onclick="navigateTo('area', { areaId: '${area?.id || ""}', categoryId: null })" class="hover:text-white">${areaName}</button>
         <span>/</span>
-        <span class="text-white">${cat?.name || "Categoría"}</span>
+        <span class="text-white">${catName}</span>
       `;
-      $("cat-title").textContent = cat?.name || "Categoría";
-      $("cat-desc").textContent = cat?.description || "";
 
       const items = products.filter((p) => p.categoryId === activeCategoryId);
-      $("cat-products").innerHTML = items.map((p) => productCardHTML(p, "normal", "cat")).join("") ||
-        `<div class="col-span-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-zinc-400 text-sm">No hay productos o trabajos publicados en esta categoría todavía.</div>`;
+      const detailWrap = $("cat-detail-view");
+      const prodsHeading = $("cat-products-heading");
+
+      if (items.length > 0) {
+        if (detailWrap) {
+          detailWrap.innerHTML = `
+            <div class="space-y-2">
+              <h2 class="font-display text-3xl md:text-4xl font-bold text-white">${catName}</h2>
+              <p class="text-zinc-400 max-w-2xl">${cat?.description || ""}</p>
+            </div>
+          `;
+        }
+        if (prodsHeading) {
+          prodsHeading.textContent = `${items.length} producto${items.length === 1 ? "" : "s"} / trabajo${items.length === 1 ? "" : "s"}`;
+          prodsHeading.classList.remove("hidden");
+        }
+        $("cat-products").innerHTML = items.map((p) => productCardHTML(p, "normal", "cat")).join("");
+        return;
+      }
+
+      // Si no tiene sub-productos, se muestra como ficha completa con sus fotos y cotización
+      const imgs = cat ? getItemImages(cat) : [FALLBACK_IMG];
+      const cid = `cat-detail-${cat?.id || "item"}`;
+      const related = products.filter((p) => p.areaId === area?.id).slice(0, 3);
+
+      if (detailWrap) {
+        detailWrap.innerHTML = `
+          <div class="rounded-3xl bg-zinc-900/75 border border-zinc-800/90 p-5 sm:p-8 grid lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-6 space-y-3">
+              <div class="rounded-2xl overflow-hidden border border-zinc-800/80">
+                ${carouselHTML(cid, imgs, catName, "aspect-[4/3]")}
+              </div>
+              ${imgs.length > 1 ? `
+                <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  ${imgs.map((src, i) => `
+                    <button type="button" onclick="setCarouselSlide('${cid}', ${i})"
+                      class="aspect-[4/3] rounded-xl overflow-hidden border border-zinc-800 hover:border-red-500 transition bg-zinc-950">
+                      <img src="${src}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="lg:col-span-6 space-y-6">
+              <div class="space-y-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-red-600/15 border border-red-500/30 text-red-400 text-[11px] font-semibold uppercase tracking-wider">
+                  ${areaName}
+                </span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white leading-tight">${catName}</h2>
+                <p class="text-zinc-300 text-sm md:text-base leading-relaxed">${cat?.description || "Fabricación y personalización bajo pedido en JG Ingeniería."}</p>
+              </div>
+
+              <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-zinc-400">Precio referencial</span>
+                  <span class="text-sm font-semibold text-red-400">A cotizar</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+                  <span class="text-xs text-zinc-400">Cantidad</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="changeDetailQty('cat-detail-qty', -1)"
+                      class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-semibold">-</button>
+                    <input id="cat-detail-qty" type="number" min="1" value="1"
+                      class="w-14 h-8 text-center rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white tabular-nums" />
+                    <button type="button" onclick="changeDetailQty('cat-detail-qty', 1)"
+                      class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-semibold">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="quoteCategoryDirect('${cat?.id || ""}', 'cat-detail-qty')"
+                  class="flex-1 py-3 px-5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
+                  Cotizar por WhatsApp
+                </button>
+                <button type="button" onclick="addCategoryToQuote('${cat?.id || ""}', 'cat-detail-qty')"
+                  class="flex-1 py-3 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-sm font-medium transition">
+                  + Agregar a cotización
+                </button>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3 text-xs text-zinc-400 pt-2">
+                <div class="rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-3">
+                  <div class="text-zinc-200 font-medium mb-0.5">Retiro y envíos</div>
+                  Retiro en Cuenca o envío a todo el Ecuador.
+                </div>
+                <div class="rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-3">
+                  <div class="text-zinc-200 font-medium mb-0.5">Personalización</div>
+                  Colores, medidas y descuentos por volumen.
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (prodsHeading) {
+        prodsHeading.textContent = related.length ? `Otros trabajos de ${areaName}` : "";
+        prodsHeading.classList.toggle("hidden", related.length === 0);
+      }
+      $("cat-products").innerHTML = related.map((p) => productCardHTML(p, "normal", "cat-rel")).join("");
     }
 
     function renderStore() {
@@ -1395,14 +1529,14 @@
       </div>
     </section>
 
-    <!-- SUBPÁGINA DE CATEGORÍA -->
+    <!-- SUBPÁGINA DE CATEGORÍA / FICHA DETALLADA -->
     <section data-view="category" class="hidden space-y-8">
       <div id="cat-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap items-center gap-2"></div>
-      <div class="space-y-2">
-        <h2 id="cat-title" class="font-display text-3xl md:text-4xl font-bold text-white"></h2>
-        <p id="cat-desc" class="text-zinc-400 max-w-2xl"></p>
+      <div id="cat-detail-view"></div>
+      <div id="cat-products-wrap" class="space-y-4">
+        <h3 id="cat-products-heading" class="hidden font-display text-xl font-bold text-white">Productos y trabajos en esta categoría</h3>
+        <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
-      <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
     <!-- CATÁLOGO DE TIENDA (SOLO TIENDA, AGRUPADO POR CATEGORÍA) -->
