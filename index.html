@@ -251,6 +251,7 @@
     let activeView = "home";
     let activeAreaId = null;
     let activeCategoryId = null;
+    let activeProductId = null;
     let activeCatalogMode = "normal"; // "normal" | "mayor"
 
     const $ = (id) => document.getElementById(id);
@@ -539,6 +540,7 @@
       activeView = view;
       if (opts.areaId !== undefined) activeAreaId = opts.areaId;
       if (opts.categoryId !== undefined) activeCategoryId = opts.categoryId;
+      if (opts.productId !== undefined) activeProductId = opts.productId;
       if (opts.catalogMode !== undefined) activeCatalogMode = opts.catalogMode;
 
       document.querySelectorAll("[data-view]").forEach((el) => {
@@ -557,6 +559,7 @@
       renderNav();
       if (view === "area") renderAreaPage();
       if (view === "category") renderCategoryPage();
+      if (view === "product") renderProductPage();
       if (view === "store") renderStore();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -657,13 +660,15 @@
 
       return `
         <article class="rounded-2xl bg-zinc-900/75 border border-zinc-800/90 hover:border-zinc-700 overflow-hidden flex flex-col transition">
-          ${carouselHTML(cid, imgs, p.name, "aspect-[4/3]")}
+          <div class="cursor-pointer" onclick="openProductPage('${p.id}', '${mode}')">${carouselHTML(cid, imgs, p.name, "aspect-[4/3]")}</div>
           <div class="p-5 flex-1 flex flex-col justify-between gap-4">
             <div>
               <span class="text-[11px] uppercase tracking-wider text-zinc-400 line-clamp-1">
                 ${[areaName, catName].filter(Boolean).join(" · ")}${p.sku ? " · SKU " + p.sku : ""}
               </span>
-              <h4 class="font-display font-semibold text-white text-base mt-1 line-clamp-2">${p.name}</h4>
+              <button type="button" onclick="openProductPage('${p.id}', '${mode}')" class="text-left w-full group">
+                <h4 class="font-display font-semibold text-white text-base mt-1 line-clamp-2 group-hover:text-red-400 transition">${p.name}</h4>
+              </button>
               <p class="text-sm text-zinc-400 mt-1.5 line-clamp-2">${p.description || ""}</p>
             </div>
             <div class="space-y-2.5 pt-3 border-t border-zinc-800/80">
@@ -866,6 +871,166 @@
         prodsHeading.classList.toggle("hidden", related.length === 0);
       }
       $("cat-products").innerHTML = related.map((p) => productCardHTML(p, "normal", "cat-rel")).join("");
+    }
+
+    window.openProductPage = (productId, mode = null) => {
+      const p = products.find((x) => x.id === productId);
+      if (!p) return;
+      const effectiveMode = mode || activeCatalogMode || "normal";
+      navigateTo("product", {
+        areaId: p.areaId || null,
+        categoryId: p.categoryId || null,
+        productId: p.id,
+        catalogMode: effectiveMode
+      });
+    };
+
+    window.addProductDetailToQuote = (productId, mode = "normal", qtyId = "prod-detail-qty") => {
+      const p = products.find((x) => x.id === productId);
+      if (!p) return;
+      const qty = Math.max(1, parseInt($(qtyId)?.value || "1", 10) || 1);
+      const chosenPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
+      const existing = quoteCart.find((i) => i.id === productId && i.mode === mode);
+      if (existing) existing.qty += qty;
+      else quoteCart.push({ id: p.id, name: p.name, sku: p.sku || "", price: chosenPrice, mode, qty });
+      renderQuoteBar();
+      showToast("Agregado a la cotización");
+    };
+
+    window.quoteProductDetail = (productId, mode = "normal", qtyId = "prod-detail-qty") => {
+      const p = products.find((x) => x.id === productId);
+      if (!p) return;
+      const qty = Math.max(1, parseInt($(qtyId)?.value || "1", 10) || 1);
+      const chosenPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
+      const url = buildWhatsAppUrl([
+        mode === "mayor" ? "Hola JG Ingeniería, quiero cotizar (AL POR MAYOR):" : "Hola JG Ingeniería, quiero cotizar:",
+        `• Producto: ${p.name}`,
+        getAreaName(p.areaId) ? `• Servicio: ${getAreaName(p.areaId)}` : "",
+        getCategoryName(p.categoryId) ? `• Categoría: ${getCategoryName(p.categoryId)}` : "",
+        p.sku ? `• SKU: ${p.sku}` : "",
+        `• Cantidad: ${qty}`,
+        chosenPrice ? `• Precio unitario${mode === "mayor" && p.wholesalePrice ? " (por mayor)" : ""}: $${chosenPrice}` : "• Precio: A cotizar",
+        p.description ? `• Detalle: ${p.description}` : ""
+      ]);
+      window.open(url, "_blank");
+    };
+
+    function renderProductPage() {
+      const p = products.find((x) => x.id === activeProductId);
+      if (!p) {
+        navigateTo("home", { productId: null });
+        return;
+      }
+
+      const area = areas.find((a) => a.id === p.areaId);
+      const cat = categories.find((c) => c.id === p.categoryId);
+      const areaName = area?.name || "Servicio";
+      const catName = cat?.name || "";
+      const mode = activeCatalogMode === "mayor" ? "mayor" : "normal";
+
+      $("prod-breadcrumb").innerHTML = `
+        <button onclick="navigateTo('home', { areaId: null, categoryId: null, productId: null })" class="hover:text-white">Inicio</button>
+        <span>/</span>
+        ${area ? `<button onclick="navigateTo('area', { areaId: '${area.id}', categoryId: null, productId: null })" class="hover:text-white">${areaName}</button><span>/</span>` : ""}
+        ${cat ? `<button onclick="navigateTo('category', { areaId: '${area?.id || ""}', categoryId: '${cat.id}', productId: null })" class="hover:text-white">${catName}</button><span>/</span>` : ""}
+        <span class="text-white">${p.name}</span>
+      `;
+
+      const imgs = getItemImages(p);
+      const cid = `prod-detail-${p.id}`;
+      const displayPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
+      const hasPrice = Boolean(displayPrice);
+      const isMayor = mode === "mayor" && Boolean(p.wholesalePrice);
+
+      const detailWrap = $("prod-detail-view");
+      if (detailWrap) {
+        detailWrap.innerHTML = `
+          <div class="rounded-3xl bg-zinc-900/75 border border-zinc-800/90 p-5 sm:p-8 grid lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-6 space-y-3">
+              <div class="rounded-2xl overflow-hidden border border-zinc-800/80">
+                ${carouselHTML(cid, imgs, p.name, "aspect-[4/3]")}
+              </div>
+              ${imgs.length > 1 ? `
+                <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  ${imgs.map((src, i) => `
+                    <button type="button" onclick="setCarouselSlide('${cid}', ${i})"
+                      class="aspect-[4/3] rounded-xl overflow-hidden border border-zinc-800 hover:border-red-500 transition bg-zinc-950">
+                      <img src="${src}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="lg:col-span-6 space-y-6">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-red-600/15 border border-red-500/30 text-red-400 text-[11px] font-semibold uppercase tracking-wider">
+                    ${areaName}
+                  </span>
+                  ${catName ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-zinc-800/90 border border-zinc-700 text-zinc-300 text-[11px] font-medium">${catName}</span>` : ""}
+                  ${p.sku ? `<span class="text-xs text-zinc-400 tabular-nums">SKU: ${p.sku}</span>` : ""}
+                </div>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white leading-tight">${p.name}</h2>
+                <p class="text-zinc-300 text-sm md:text-base leading-relaxed whitespace-pre-line">${p.description || "Fabricación y asesoría técnica a medida en JG Ingeniería."}</p>
+              </div>
+
+              <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-zinc-400">${isMayor ? "Precio al por mayor" : "Precio referencial"}</span>
+                  <div class="flex items-center gap-2 tabular-nums">
+                    <span class="text-xl font-bold ${!hasPrice ? "text-zinc-200" : isMayor ? "text-emerald-400" : "text-red-400"}">
+                      ${hasPrice ? "$" + displayPrice : "A cotizar"}
+                    </span>
+                    ${isMayor ? `<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Por mayor</span>` : ""}
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+                  <span class="text-xs text-zinc-400">Cantidad</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="changeDetailQty('prod-detail-qty', -1)"
+                      class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-semibold">-</button>
+                    <input id="prod-detail-qty" type="number" min="1" value="1"
+                      class="w-14 h-8 text-center rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white tabular-nums" />
+                    <button type="button" onclick="changeDetailQty('prod-detail-qty', 1)"
+                      class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-semibold">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="quoteProductDetail('${p.id}', '${mode}', 'prod-detail-qty')"
+                  class="flex-1 py-3 px-5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
+                  Cotizar por WhatsApp
+                </button>
+                <button type="button" onclick="addProductDetailToQuote('${p.id}', '${mode}', 'prod-detail-qty')"
+                  class="flex-1 py-3 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-sm font-medium transition">
+                  + Agregar a cotización
+                </button>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3 text-xs text-zinc-400 pt-2">
+                <div class="rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-3.5">
+                  <div class="text-zinc-200 font-medium mb-0.5">Retiro y envíos</div>
+                  Retiro en Cuenca o envío seguro a todo el Ecuador.
+                </div>
+                <div class="rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-3.5">
+                  <div class="text-zinc-200 font-medium mb-0.5">Garantía y soporte</div>
+                  Asesoría directa por WhatsApp antes y después de tu pedido.
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const related = products.filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.areaId === p.areaId)).slice(0, 3);
+      const relHeading = $("prod-related-heading");
+      if (relHeading) {
+        relHeading.textContent = related.length ? `Más de ${areaName}` : "";
+        relHeading.classList.toggle("hidden", related.length === 0);
+      }
+      $("prod-related-grid").innerHTML = related.map((item) => productCardHTML(item, mode, "prod-rel")).join("");
     }
 
     function renderStore() {
@@ -1373,6 +1538,7 @@
         renderStore();
         if (activeAreaId) renderAreaPage();
         if (activeCategoryId) renderCategoryPage();
+        if (activeProductId && activeView === "product") renderProductPage();
       });
     });
   </script>
@@ -1539,6 +1705,16 @@
       </div>
     </section>
 
+    <!-- FICHA COMPLETA DE PRODUCTO / TRABAJO -->
+    <section data-view="product" class="hidden space-y-8">
+      <div id="prod-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap items-center gap-2"></div>
+      <div id="prod-detail-view"></div>
+      <div id="prod-related-wrap" class="space-y-4">
+        <h3 id="prod-related-heading" class="hidden font-display text-xl font-bold text-white">Productos relacionados</h3>
+        <div id="prod-related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
     <!-- CATÁLOGO DE TIENDA (SOLO TIENDA, AGRUPADO POR CATEGORÍA) -->
     <section id="store-view" data-view="store" class="hidden space-y-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1654,7 +1830,7 @@
               <input id="prod-wholesale-price" placeholder="Precio por mayor" class="rounded-xl bg-zinc-950 border border-emerald-900/60 px-3 py-2 text-sm tabular-nums" />
             </div>
             <input id="prod-sku" placeholder="SKU (opcional)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-            <input id="prod-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+            <textarea id="prod-desc" rows="2" placeholder="Descripción detallada (material, medidas, usos...)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
             <textarea id="prod-image" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
             <div id="prod-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="prod-img-status" class="hidden text-xs text-amber-300"></div>
@@ -1703,7 +1879,7 @@
       <input id="edit-col" type="hidden" />
       <input id="edit-id" type="hidden" />
       <input id="edit-name" required placeholder="Nombre" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
-      <input id="edit-desc" placeholder="Descripción" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm" />
+      <textarea id="edit-desc" rows="3" placeholder="Descripción detallada" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs"></textarea>
       <div id="edit-price-wrap" class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
           <input id="edit-price" placeholder="Precio normal" class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm tabular-nums" />
