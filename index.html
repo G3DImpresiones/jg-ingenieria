@@ -42,7 +42,7 @@
       getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const DEFAULT_WHATSAPP_NUMBER = "593999999999";
+    const DEFAULT_WHATSAPP_NUMBER = "593999999999"; // Fallback si aún no guardas uno en el panel Admin
     const FALLBACK_IMG = "https://placehold.co/900x675/121215/f4f4f5?text=JG+Ingenieria";
 
     const firebaseConfig = {
@@ -236,14 +236,22 @@
     let toastTimer = null;
     let processingImages = 0;
 
-    const draftImages = { area: [], cat: [], prod: [], edit: [] };
+    // Drafts de múltiples fotos por formulario en Admin
+    const draftImages = {
+      area: [],
+      cat: [],
+      prod: [],
+      edit: []
+    };
+
+    // Estado de carruseles
     const carouselState = new Map();
     let carouselTimer = null;
 
     let activeView = "home";
     let activeAreaId = null;
     let activeCategoryId = null;
-    let activeCatalogMode = "normal";
+    let activeCatalogMode = "normal"; // "normal" | "mayor"
 
     const $ = (id) => document.getElementById(id);
 
@@ -323,7 +331,8 @@
     function mergeDraftWithUrls(key, urlInputId) {
       const typedUrls = parseUrlList($(urlInputId)?.value);
       const existingData = (draftImages[key] || []).filter((u) => u.startsWith("data:"));
-      return Array.from(new Set([...typedUrls, ...existingData]));
+      const combined = [...typedUrls, ...existingData];
+      return Array.from(new Set(combined));
     }
 
     function compressImage(file, maxWidth = 820, quality = 0.68) {
@@ -476,8 +485,13 @@
       }
     }
 
-    function getAreaName(id) { return areas.find((a) => a.id === id)?.name || ""; }
-    function getCategoryName(id) { return categories.find((c) => c.id === id)?.name || ""; }
+    function getAreaName(id) {
+      return areas.find((a) => a.id === id)?.name || "";
+    }
+
+    function getCategoryName(id) {
+      return categories.find((c) => c.id === id)?.name || "";
+    }
 
     function getStoreAreaId() {
       const exact = areas.find((a) => a.id === STORE_AREA_ID);
@@ -486,9 +500,19 @@
       return byName ? byName.id : STORE_AREA_ID;
     }
 
-    function getStoreProducts() { return products.filter((p) => p.areaId === getStoreAreaId()); }
-    function getStoreCategories() { return categories.filter((c) => c.areaId === getStoreAreaId()); }
-    function getBaseUrl() { return window.location.origin + window.location.pathname; }
+    function getStoreProducts() {
+      const storeId = getStoreAreaId();
+      return products.filter((p) => p.areaId === storeId);
+    }
+
+    function getStoreCategories() {
+      const storeId = getStoreAreaId();
+      return categories.filter((c) => c.areaId === storeId);
+    }
+
+    function getBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
 
     window.copyCatalogLink = async (mode) => {
       const url = `${getBaseUrl()}?catalogo=${mode}`;
@@ -600,7 +624,8 @@
 
       const featGrid = $("featured-products-grid");
       if (featGrid) {
-        featGrid.innerHTML = products.slice(0, 6).map((p) => productCardHTML(p, "normal", "home")).join("");
+        const featured = products.slice(0, 6);
+        featGrid.innerHTML = featured.map((p) => productCardHTML(p, "normal", "home")).join("");
       }
 
       const demoBadge = $("demo-banner");
@@ -612,11 +637,17 @@
     function productCardHTML(p, mode = "normal", scope = "card") {
       const areaName = getAreaName(p.areaId);
       const catName = getCategoryName(p.categoryId);
-      const displayPrice = mode === "mayor" ? (p.wholesalePrice || p.price || "") : (p.price || "");
+      const displayPrice = mode === "mayor"
+        ? (p.wholesalePrice || p.price || "")
+        : (p.price || "");
       const hasPrice = Boolean(displayPrice);
       const priceLabel = hasPrice ? `$${displayPrice}` : "A cotizar";
       const isMayor = mode === "mayor" && Boolean(p.wholesalePrice);
-      const priceColor = !hasPrice ? "text-zinc-300" : isMayor ? "text-emerald-400" : "text-red-400";
+      const priceColor = !hasPrice
+        ? "text-zinc-300"
+        : isMayor
+          ? "text-emerald-400"
+          : "text-red-400";
       const priceTag = isMayor
         ? `<span class="ml-1.5 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Por mayor</span>`
         : "";
@@ -804,7 +835,10 @@
       renderQuoteBar();
     };
 
-    window.clearQuote = () => { quoteCart = []; renderQuoteBar(); };
+    window.clearQuote = () => {
+      quoteCart = [];
+      renderQuoteBar();
+    };
 
     window.sendQuoteCart = () => {
       if (!quoteCart.length) return;
@@ -838,10 +872,20 @@
 
     function syncAdminSelectors() {
       const areaOptions = areas.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
+
       const catArea = $("cat-area");
-      if (catArea) { const cur = catArea.value; catArea.innerHTML = areaOptions; if (cur) catArea.value = cur; }
+      if (catArea) {
+        const cur = catArea.value;
+        catArea.innerHTML = areaOptions;
+        if (cur) catArea.value = cur;
+      }
+
       const prodArea = $("prod-area");
-      if (prodArea) { const cur = prodArea.value; prodArea.innerHTML = areaOptions; if (cur) prodArea.value = cur; }
+      if (prodArea) {
+        const cur = prodArea.value;
+        prodArea.innerHTML = areaOptions;
+        if (cur) prodArea.value = cur;
+      }
       syncProdCategories();
     }
 
@@ -950,7 +994,9 @@
       $("edit-modal").classList.remove("hidden");
     };
 
-    window.closeEditModal = () => $("edit-modal").classList.add("hidden");
+    window.closeEditModal = () => {
+      $("edit-modal").classList.add("hidden");
+    };
 
     window.deleteItem = async (colName, id) => {
       if (!currentUser) return alert("Inicia sesión primero.");
@@ -987,12 +1033,17 @@
       }
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") { toggleMobileMenu(true); closeEditModal(); }
+        if (e.key === "Escape") {
+          toggleMobileMenu(true);
+          closeEditModal();
+        }
       });
 
       document.addEventListener("click", (e) => {
         const header = document.querySelector("header");
-        if (header && !header.contains(e.target)) toggleMobileMenu(true);
+        if (header && !header.contains(e.target)) {
+          toggleMobileMenu(true);
+        }
       });
 
       $("prod-area").addEventListener("change", syncProdCategories);
@@ -1141,9 +1192,11 @@
       });
 
       onSnapshot(doc(db, "settings", "site"), (snap) => {
-        whatsappNumber = snap.exists() && snap.data()?.whatsappNumber
-          ? sanitizePhone(snap.data().whatsappNumber)
-          : DEFAULT_WHATSAPP_NUMBER;
+        if (snap.exists() && snap.data()?.whatsappNumber) {
+          whatsappNumber = sanitizePhone(snap.data().whatsappNumber);
+        } else {
+          whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
+        }
         updateWppStatusUI();
       });
 
@@ -1198,11 +1251,13 @@
         <span>JG <span class="text-red-500">Ingeniería</span></span>
       </button>
 
+      <!-- Menú horizontal solo para PC / laptop -->
       <nav id="main-nav" class="hidden lg:flex items-center gap-1"></nav>
 
       <div class="flex items-center gap-2 shrink-0">
         <button id="header-store-btn" onclick="navigateTo('store', { catalogMode: 'normal' })" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">Catálogo</button>
         <button onclick="navigateTo('admin')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm bg-red-600 hover:bg-red-500 font-medium transition">[ ADMIN ]</button>
+        <!-- Menú desplegable para celular y tablet -->
         <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú"
           class="lg:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1218,6 +1273,7 @@
   </header>
 
   <main id="main-content" class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1 space-y-16">
+    <!-- PORTADA / INICIO -->
     <section data-view="home" class="space-y-16">
       <div class="hero-glow rounded-3xl border border-zinc-800/90 p-7 sm:p-10 md:p-14 grid lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-6">
@@ -1325,6 +1381,7 @@
       </div>
     </section>
 
+    <!-- SUBPÁGINA DE SERVICIO / ÁREA -->
     <section data-view="area" class="hidden space-y-8">
       <button onclick="navigateTo('home', { areaId: null, categoryId: null })" class="text-sm text-zinc-400 hover:text-white">← Volver a servicios</button>
       <div class="space-y-2">
@@ -1338,6 +1395,7 @@
       </div>
     </section>
 
+    <!-- SUBPÁGINA DE CATEGORÍA -->
     <section data-view="category" class="hidden space-y-8">
       <div id="cat-breadcrumb" class="text-sm text-zinc-400 flex flex-wrap items-center gap-2"></div>
       <div class="space-y-2">
@@ -1347,6 +1405,7 @@
       <div id="cat-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
+    <!-- CATÁLOGO DE TIENDA (SOLO TIENDA, AGRUPADO POR CATEGORÍA) -->
     <section id="store-view" data-view="store" class="hidden space-y-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-1.5">
@@ -1367,6 +1426,7 @@
       <div id="store-sections" class="space-y-12"></div>
     </section>
 
+    <!-- PANEL ADMINISTRADOR -->
     <section data-view="admin" class="hidden max-w-5xl mx-auto space-y-8">
       <div id="login-box" class="rounded-3xl bg-zinc-900 border border-zinc-800 p-7 max-w-md mx-auto space-y-4">
         <h2 class="font-display text-2xl font-bold">Acceso Administrador</h2>
@@ -1383,6 +1443,7 @@
           <button id="logout-btn" class="text-sm px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700">Cerrar sesión</button>
         </div>
 
+        <!-- Configuración de WhatsApp -->
         <form id="wpp-settings-form" class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="space-y-1 flex-1">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -1430,7 +1491,7 @@
             <div id="area-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="area-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
-              <input id="area-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
+              <input id="area-file" type="file" accept="image/*" multiple class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white py-2 text-sm font-medium">Crear servicio</button>
           </form>
@@ -1444,7 +1505,7 @@
             <div id="cat-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="cat-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
-              <input id="cat-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
+              <input id="cat-file" type="file" accept="image/*" multiple class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white py-2 text-sm font-medium">Crear categoría</button>
           </form>
@@ -1464,7 +1525,7 @@
             <div id="prod-gallery" class="grid grid-cols-3 gap-2"></div>
             <div id="prod-img-status" class="hidden text-xs text-amber-300"></div>
             <label class="block text-xs text-zinc-400">Cámara o galería (múltiple):
-              <input id="prod-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
+              <input id="prod-file" type="file" accept="image/*" multiple class="mt-1 block w-full text-xs" />
             </label>
             <button class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white py-2 text-sm font-medium">Guardar item</button>
           </form>
@@ -1520,7 +1581,7 @@
       <div id="edit-gallery" class="grid grid-cols-3 gap-2"></div>
       <div id="edit-img-status" class="hidden text-xs text-amber-300"></div>
       <label class="block text-xs text-zinc-400">Agregar fotos (cámara o galería):
-        <input id="edit-file" type="file" accept="image/*" multiple capture="environment" class="mt-1 block w-full text-xs" />
+        <input id="edit-file" type="file" accept="image/*" multiple class="mt-1 block w-full text-xs" />
       </label>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeEditModal()" class="flex-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 py-2 text-sm">Cancelar</button>
